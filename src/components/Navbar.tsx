@@ -23,13 +23,13 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
   const regHref = t('nav_cta_href', '#register');
   const brandTitle = t('nav_brand_title', 'WEST MUN');
   const brandSubtitle = t('nav_brand_subtitle', 'Model United Nations');
+
   const [internalScrolled, setInternalScrolled] = useState(() => {
     if (typeof window === 'undefined') return false;
     return window.scrollY > 40;
   });
 
   const isScrolled = externalScrolled !== undefined ? externalScrolled : internalScrolled;
-
   const isScrolledRef = useRef(internalScrolled);
   isScrolledRef.current = isScrolled;
 
@@ -42,7 +42,6 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
       rafId = window.requestAnimationFrame(() => {
         rafId = null;
         const isNowScrolled = window.scrollY > 40;
-        // Only trigger state update when the threshold state genuinely changes
         if (isNowScrolled !== isScrolledRef.current) {
           isScrolledRef.current = isNowScrolled;
           setInternalScrolled(isNowScrolled);
@@ -53,38 +52,38 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => {
       window.removeEventListener('scroll', handleScroll);
-      if (rafId !== null) {
-        window.cancelAnimationFrame(rafId);
-      }
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
     };
   }, [externalScrolled]);
+
+  const titleParts = brandTitle.trim().split(/\s+/);
+  const firstWord = titleParts[0] || 'WEST';
+  const restWords = titleParts.slice(1).join(' ') || 'MUN';
 
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-40 w-full py-3.5 sm:py-4 transition-[background-color,border-color,box-shadow,opacity] duration-500 ease-out ${
+        className={`fixed top-0 left-0 right-0 z-40 w-full py-3.5 sm:py-4 transition-[background-color,border-color,opacity,backdrop-filter] duration-500 ease-out ${
           navVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'
         } ${
           isScrolled || menuOpen
-            ? 'bg-[#080808]/98 border-b border-[#d4af37]/20 shadow-2xl'
-            : 'bg-gradient-to-b from-black/85 via-black/40 to-transparent border-b border-transparent'
+            ? 'bg-[#123C46]/92 backdrop-blur-md border-b border-[#C6A66B]/25 shadow-[0_12px_36px_rgba(6,24,29,0.42)]'
+            : 'bg-gradient-to-b from-[#082027]/88 via-[#082027]/35 to-transparent border-b border-transparent'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 flex items-center justify-between">
-          {/* Logo / Brand Zone */}
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 flex items-center justify-between gap-4">
+          {/* Brand Zone */}
           <a
             href="#hero"
-            className="flex items-center gap-3 text-white no-underline group"
+            className="flex items-center gap-3 text-[#EDEAE2] no-underline group shrink-0"
             aria-label="WEST MUN Home"
           >
             <div
               id="navbar-logo-target"
-              className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden border border-[#d4af37]/50 flex items-center justify-center bg-[#141414] group-hover:scale-105 group-hover:border-[#d4af37] shadow-[0_0_15px_rgba(212,175,55,0.2)] ${
+              className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden border border-[#C6A66B]/60 flex items-center justify-center bg-[#0D2E37] group-hover:scale-105 group-hover:border-[#EDEAE2] transition-transform ${
                 logoVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'
               }`}
-              style={{
-                transition: logoVisible ? 'none' : 'opacity 200ms ease-out',
-              }}
+              style={{ transition: logoVisible ? 'transform 200ms ease' : 'opacity 200ms ease-out' }}
             >
               <img
                 src="/westmun-logo.jpg"
@@ -94,28 +93,28 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
             </div>
             <div className="flex flex-col">
               <span
-                className="text-lg sm:text-xl font-bold tracking-wider leading-tight font-serif select-none"
+                className="text-lg sm:text-xl font-bold tracking-wider leading-tight font-serif select-none whitespace-nowrap"
                 style={{ fontFamily: 'var(--font-heading)' }}
               >
-                <span className="text-white">WEST</span>{' '}
-                <span className="text-[#d4af37]">MUN</span>
+                <span className="text-[#EDEAE2]">{firstWord}</span>{' '}
+                <span className="text-[#C6A66B]">{restWords}</span>
               </span>
-              <span className="text-[10px] tracking-widest uppercase text-neutral-400 font-sans hidden sm:block">
-                Model United Nations
+              <span className="text-[10px] tracking-[0.2em] uppercase text-[#75A9A1] font-sans hidden sm:block whitespace-nowrap">
+                {brandSubtitle}
               </span>
             </div>
           </a>
 
-          {/* Desktop Nav Links */}
+          {/* Desktop Navigation Links */}
           <nav
-            className="hidden lg:flex items-center gap-7 text-sm font-medium tracking-wide text-neutral-300"
+            className="hidden lg:flex items-center gap-7 text-[13px] font-medium tracking-wide text-[#EDEAE2]/85"
             aria-label="Desktop Navigation"
           >
             {visibleNavLinks.map((link) => (
               <a
                 key={link.label}
                 href={link.href}
-                className="hover:text-[#d4af37] transition-colors relative py-1 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[1px] after:bg-[#d4af37] hover:after:w-full after:transition-all after:duration-300"
+                className="whitespace-nowrap hover:text-[#C6A66B] transition-colors relative py-1 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[1px] after:bg-[#C6A66B] hover:after:w-full after:transition-all after:duration-300"
               >
                 {link.label}
               </a>
@@ -123,12 +122,12 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
           </nav>
 
           {/* Desktop Primary Action */}
-          <div className="hidden lg:flex items-center gap-4">
+          <div className="hidden lg:flex items-center gap-4 shrink-0">
             <motion.a
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.97 }}
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
               href={regHref}
-              className="inline-flex items-center justify-center px-4 py-2 text-xs uppercase tracking-widest font-semibold text-black bg-[#c5a059] rounded-sm hover:bg-[#d4af37] transition-colors"
+              className="inline-flex items-center justify-center px-5 py-2.5 text-[11px] uppercase tracking-[0.2em] font-semibold text-[#082027] bg-[#C6A66B] hover:bg-[#EDEAE2] transition-colors whitespace-nowrap"
             >
               {regLabel}
             </motion.a>
@@ -138,23 +137,23 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
           <button
             type="button"
             onClick={() => setMenuOpen((prev) => !prev)}
-            className="lg:hidden flex flex-col justify-center items-center gap-[5px] w-9 h-9 z-50 cursor-pointer focus:outline-none rounded-md p-1.5 hover:bg-white/5 transition-colors"
+            className="lg:hidden flex flex-col justify-center items-center gap-[5px] w-10 h-10 z-50 cursor-pointer focus:outline-none p-2 hover:bg-[#EDEAE2]/10 transition-colors"
             aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={menuOpen}
           >
             <span
-              className={`w-6 h-[2px] bg-[#d4af37] transition-[transform,opacity] duration-300 ease-in-out ${
-                menuOpen ? 'rotate-45 translate-y-[7px]' : ''
+              className={`w-6 h-[1.5px] bg-[#C6A66B] transition-[transform,opacity] duration-300 ease-in-out ${
+                menuOpen ? 'rotate-45 translate-y-[6.5px]' : ''
               }`}
             />
             <span
-              className={`w-6 h-[2px] bg-[#d4af37] transition-[transform,opacity] duration-300 ease-in-out ${
+              className={`w-6 h-[1.5px] bg-[#C6A66B] transition-[transform,opacity] duration-300 ease-in-out ${
                 menuOpen ? 'opacity-0' : 'opacity-100'
               }`}
             />
             <span
-              className={`w-6 h-[2px] bg-[#d4af37] transition-[transform,opacity] duration-300 ease-in-out ${
-                menuOpen ? '-rotate-45 -translate-y-[7px]' : ''
+              className={`w-6 h-[1.5px] bg-[#C6A66B] transition-[transform,opacity] duration-300 ease-in-out ${
+                menuOpen ? '-rotate-45 -translate-y-[6.5px]' : ''
               }`}
             />
           </button>
@@ -163,23 +162,21 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
 
       {/* Mobile Navigation Overlay */}
       <div
-        className={`fixed inset-0 z-30 bg-[#070707]/98 flex flex-col justify-center items-start px-8 sm:px-12 gap-6 lg:hidden transition-opacity duration-300 ease-in-out ${
-          menuOpen
-            ? 'opacity-100 pointer-events-auto'
-            : 'opacity-0 pointer-events-none'
+        className={`fixed inset-0 z-30 bg-[#0A2730]/98 backdrop-blur-md flex flex-col justify-center items-start px-8 sm:px-12 gap-6 lg:hidden transition-opacity duration-300 ease-in-out ${
+          menuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
         aria-hidden={!menuOpen}
       >
         <div className="flex items-center gap-3 mb-2">
-          <div className="w-10 h-10 rounded-full overflow-hidden border border-[#d4af37]/50 flex items-center justify-center bg-[#141414] shadow-[0_0_15px_rgba(212,175,55,0.2)]">
+          <div className="w-10 h-10 rounded-full overflow-hidden border border-[#C6A66B]/60 flex items-center justify-center bg-[#123C46]">
             <img
               src="/westmun-logo.jpg"
               alt="WEST MUN Logo"
               className="w-full h-full object-contain p-0.5 object-center"
             />
           </div>
-          <div className="text-xs uppercase tracking-widest text-[#d4af37] font-semibold">
-            WEST MUN Navigation
+          <div className="text-[11px] uppercase tracking-[0.22em] text-[#C6A66B] font-mono">
+            WEST MUN · Riyadh
           </div>
         </div>
         {visibleNavLinks.map((link) => (
@@ -189,18 +186,19 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
             whileHover={{ x: 6 }}
             whileTap={{ scale: 0.98 }}
             onClick={() => setMenuOpen(false)}
-            className="text-2xl sm:text-3xl font-serif text-white hover:text-[#d4af37] transition-colors"
+            className="text-2xl sm:text-3xl font-serif text-[#EDEAE2] hover:text-[#C6A66B] transition-colors"
+            style={{ fontFamily: 'var(--font-serif)' }}
           >
             {link.label}
           </motion.a>
         ))}
-        <div className="pt-4 w-full max-w-xs border-t border-neutral-800">
+        <div className="pt-5 w-full max-w-xs border-t border-[#C6A66B]/25">
           <motion.a
             href={regHref}
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
             onClick={() => setMenuOpen(false)}
-            className="w-full inline-flex items-center justify-center py-3 text-xs uppercase tracking-widest font-semibold text-black bg-[#c5a059] rounded-sm hover:bg-[#d4af37] transition-colors text-center"
+            className="w-full inline-flex items-center justify-center py-3.5 text-xs uppercase tracking-[0.2em] font-semibold text-[#082027] bg-[#C6A66B] hover:bg-[#EDEAE2] transition-colors text-center"
           >
             {regLabel}
           </motion.a>

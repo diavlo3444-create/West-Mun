@@ -5,18 +5,27 @@
   --font-serif: 'Cormorant Garamond', Georgia, serif;
   --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
-  
-  --gold-primary: #d4af37;
-  --gold-light: #f3e5ab;
-  --gold-muted: #c5a059;
-  --gold-dark: #997a3a;
-  --dark-bg: #070707;
-  --dark-surface: #0f0f10;
-  --dark-border: rgba(212, 175, 55, 0.15);
+
+  /* Official WEST MUN Diplomatic Palette */
+  --teal-deep: #075B5B;
+  --midnight-blue: #123C46;
+  --abyss-teal: #092229;
+  --gold-champagne: #C6A66B;
+  --ivory-warm: #EDEAE2;
+  --teal-soft: #75A9A1;
+
+  /* Compatibility tokens mapped cleanly */
+  --gold-primary: #C6A66B;
+  --gold-light: #EDEAE2;
+  --gold-muted: #C6A66B;
+  --gold-dark: #9B7F4A;
+  --dark-bg: #092229;
+  --dark-surface: #0D2F38;
+  --dark-border: rgba(198, 166, 107, 0.22);
 }
 
 html {
-  background-color: #070707;
+  background-color: #092229;
 }
 
 body {
@@ -24,8 +33,8 @@ body {
   margin: 0;
   padding: 0;
   overflow-x: hidden;
-  background-color: #070707;
-  color: #f5f5f5;
+  background-color: #092229;
+  color: #EDEAE2;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -35,14 +44,14 @@ body {
   width: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #0a0a0a;
+  background: #092229;
 }
 ::-webkit-scrollbar-thumb {
-  background: #262626;
+  background: #123C46;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #c5a059;
+  background: #C6A66B;
 }
 
 @keyframes blink {
@@ -58,90 +67,27 @@ body {
   animation: blink 1s step-end infinite;
 }
 
-/* Diplomatic metallic gold gradients */
+/* Editorial champagne gold text treatment */
 .gold-gradient-text {
-  background: linear-gradient(135deg, #f7e7b4 0%, #d4af37 50%, #aa8232 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: #C6A66B;
 }
 
-/* ========================================================
-   PREMIUM METALLIC LIGHT SHIMMER (Restrained Light Sweep)
-   ======================================================== */
 .shimmer-gold {
-  background: linear-gradient(
-    115deg,
-    #aa8232 0%,
-    #d4af37 20%,
-    #f7e7b4 38%,
-    #ffffff 50%,
-    #f7e7b4 62%,
-    #d4af37 80%,
-    #aa8232 100%
-  );
-  background-size: 280% 100%;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  transform: translateZ(0);
-  backface-visibility: hidden;
-  animation: metallicLightSweep 7.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  color: #C6A66B;
 }
 
-/* Platinum specular shimmer for light/white lettering */
 .shimmer-platinum {
-  background: linear-gradient(
-    115deg,
-    #cfd2d6 0%,
-    #ffffff 22%,
-    #fff9e6 42%,
-    #ffffff 50%,
-    #f5e6b8 58%,
-    #ffffff 75%,
-    #cfd2d6 100%
-  );
-  background-size: 280% 100%;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  transform: translateZ(0);
-  backface-visibility: hidden;
-  animation: metallicLightSweep 7.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-}
-
-/* Staggered timings across sections so headings don't shimmer simultaneously */
-.shimmer-stagger-1 {
-  animation-delay: 1.8s;
-}
-
-.shimmer-stagger-2 {
-  animation-delay: 3.6s;
-}
-
-.shimmer-stagger-3 {
-  animation-delay: 5.2s;
-}
-
-.shimmer-stagger-4 {
-  animation-delay: 2.6s;
-}
-
-@keyframes metallicLightSweep {
-  0% {
-    background-position: 180% 0;
-  }
-  28%, 100% {
-    background-position: -80% 0;
-  }
+  color: #EDEAE2;
 }
 
 .gold-border-glow {
-  border-color: rgba(212, 175, 55, 0.25);
-  box-shadow: 0 0 20px -5px rgba(212, 175, 55, 0.08);
+  border-color: rgba(198, 166, 107, 0.28);
 }
 
 /* Subtle section viewport fade-in and upward slide animations */
 .reveal-entry {
   opacity: 0;
-  transform: translateY(28px);
+  transform: translateY(24px);
   transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1), transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
   will-change: opacity, transform;
 }
@@ -157,15 +103,9 @@ body {
     transform: none !important;
     transition: none !important;
   }
-
-  .shimmer-gold,
-  .shimmer-platinum {
-    animation: none !important;
-    background-position: 50% 0 !important;
-  }
 }
 
-/* Section render containment: isolates paint and style boundaries without content-visibility scroll jumps */
+/* Section render containment: isolates paint and style boundaries */
 .section-content-visibility {
   contain: paint style;
 }
@@ -192,7 +132,7 @@ body {
 /* =====================================================================
    WEST MUN — Dashboard design system
    Shared by /admin and /head only. Scoped under .wm-app so the public
-   landing page keeps its existing look and motion untouched.
+   landing page keeps its redesigned look and motion untouched.
    ===================================================================== */
 .wm-app {
   --wm-bg: #070708;
@@ -268,8 +208,6 @@ body {
   background: #3a3a3e;
 }
 
-/* Page content rise. Small distance, fast easing: clarifies navigation
-   without delaying administrative work. */
 @keyframes wm-page-in {
   from {
     opacity: 0;
@@ -331,26 +269,35 @@ body {
 }
 
 
+/* =====================================================================
+   WEST MUN — Diplomatic Globe & Editorial System (Public Site)
+   Palette: Deep Teal (#075B5B), Midnight Blue (#123C46),
+   Champagne Gold (#C6A66B), Warm Ivory (#EDEAE2), Soft Teal (#75A9A1)
+   ===================================================================== */
+html:has(#hero) {
+  scroll-behavior: smooth;
+  scroll-padding-top: 84px;
+  background-color: #092229;
+}
 
+body:has(#hero) {
+  background-color: #092229;
+  color: #EDEAE2;
+}
 
-/* =========================================================
-   WEST MUN — cinematic public-page motion layer
-   Inspired by immersive editorial conference sites.
-   Intentionally does not touch #hero or its scroll-controlled
-   background video; dashboard styles remain scoped to .wm-app.
-   ========================================================= */
+/* Top-edge Champagne Gold scroll progress beam */
 @supports selector(body:has(#hero)) {
   body:has(#hero)::after {
     content: "";
     position: fixed;
-    z-index: 100;
+    z-index: 90;
     top: 0;
     left: 0;
     width: 100%;
     height: 2px;
     pointer-events: none;
     transform-origin: left center;
-    background: linear-gradient(90deg, #997a3a, #f3e5ab 48%, #d4af37);
+    background: linear-gradient(90deg, #075B5B, #C6A66B 52%, #EDEAE2);
     animation: westmun-scroll-progress linear both;
     animation-timeline: scroll(root block);
   }
@@ -361,425 +308,39 @@ body {
   }
 }
 
-/* Editorial pacing: each section gets its own quiet atmosphere. */
-#highlights,
-#about,
-#committees,
-#schedule,
-#secretariat,
-#register,
-#faq,
-#contact,
-#announcements,
-#sponsors,
-#documents {
-  position: relative;
-  isolation: isolate;
-  overflow: clip;
-}
-
-#highlights::before,
-#about::before,
-#committees::before,
-#schedule::before,
-#secretariat::before,
-#register::before,
-#faq::before,
-#contact::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  pointer-events: none;
-  opacity: .7;
-  background:
-    radial-gradient(ellipse at 88% 12%, rgba(212,175,55,.075), transparent 34%),
-    linear-gradient(180deg, rgba(255,255,255,.012), transparent 32%, rgba(0,0,0,.12));
-}
-
-/* Long gold hairlines create a deliberate transition between chapters. */
-#highlights,
-#about,
-#committees,
-#schedule,
-#secretariat,
-#register,
-#faq,
-#contact {
-  border-top-color: rgba(212,175,55,.13) !important;
-}
-
-#highlights h2,
-#about h2,
-#committees h2,
-#schedule h2,
-#secretariat h2,
-#register h2,
-#faq h2,
-#contact h2 {
-  text-wrap: balance;
-  letter-spacing: -.025em;
-}
-
-#highlights h2::selection,
-#about h2::selection,
-#committees h2::selection,
-#schedule h2::selection,
-#secretariat h2::selection,
-#register h2::selection,
-#faq h2::selection,
-#contact h2::selection {
-  background: rgba(212,175,55,.32);
-  color: #fff;
-}
-
-/* Tactile, restrained interaction: lift and light, never cartoon bounce. */
-#highlights .group,
-#about .group,
-#committees .group,
-#secretariat .group,
-#register .group {
-  transition:
-    border-color .45s cubic-bezier(.2,.7,.2,1),
-    background-color .45s cubic-bezier(.2,.7,.2,1),
-    box-shadow .45s cubic-bezier(.2,.7,.2,1),
-    transform .45s cubic-bezier(.2,.7,.2,1);
-}
-
-#highlights .group:hover,
-#about .group:hover,
-#committees .group:hover,
-#secretariat .group:hover,
-#register .group:hover {
-  border-color: rgba(212,175,55,.38);
-  box-shadow: 0 18px 65px rgba(0,0,0,.22), 0 0 32px rgba(212,175,55,.035);
-}
-
-#highlights a,
-#about a,
-#committees a,
-#schedule a,
-#secretariat a,
-#register a,
-#faq a,
-#contact a {
-  text-underline-offset: 4px;
-  transition: color .25s ease, text-decoration-color .25s ease;
-}
-
-#highlights button,
-#about button,
-#committees button,
-#schedule button,
-#secretariat button,
-#register button,
-#faq button,
-#contact button {
-  transition:
-    border-color .3s ease,
-    background-color .3s ease,
-    color .3s ease,
-    box-shadow .3s ease,
-    transform .3s cubic-bezier(.2,.7,.2,1);
-}
-
-#highlights button:hover,
-#about button:hover,
-#committees button:hover,
-#schedule button:hover,
-#secretariat button:hover,
-#register button:hover,
-#faq button:hover,
-#contact button:hover {
-  box-shadow: 0 8px 28px rgba(212,175,55,.08);
-}
-
-/* Scroll-driven atmospheric drift is progressive enhancement only. */
-@supports (animation-timeline: view()) {
-  #highlights::before,
-  #about::before,
-  #committees::before,
-  #schedule::before,
-  #secretariat::before,
-  #register::before,
-  #faq::before,
-  #contact::before {
-    animation: westmun-chapter-glow linear both;
-    animation-timeline: view(block);
-    animation-range: entry 0% exit 100%;
-  }
-
-  @keyframes westmun-chapter-glow {
-    from { opacity: .24; }
-    35% { opacity: .8; }
-    70% { opacity: .58; }
-    to { opacity: .2; }
-  }
-}
-
-@media (hover: none) {
-  #highlights .group:hover,
-  #about .group:hover,
-  #committees .group:hover,
-  #secretariat .group:hover,
-  #register .group:hover {
-    box-shadow: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  body:has(#hero)::after {
-    animation: none !important;
-    transform: scaleX(1);
-    opacity: .35;
-  }
-
-  #highlights::before,
-  #about::before,
-  #committees::before,
-  #schedule::before,
-  #secretariat::before,
-  #register::before,
-  #faq::before,
-  #contact::before {
-    animation: none !important;
-  }
-
-  #highlights .group,
-  #about .group,
-  #committees .group,
-  #secretariat .group,
-  #register .group,
-  #highlights button,
-  #about button,
-  #committees button,
-  #schedule button,
-  #secretariat button,
-  #register button,
-  #faq button,
-  #contact button {
-    transition: none !important;
-  }
-}
-
-
-/* Progressive scroll reveals: only activated after the observer is ready. */
-body.westmun-motion-ready .wm-cinematic-item {
-  opacity: 0;
-  transform: translate3d(0, 24px, 0);
-  transition:
-    opacity 760ms cubic-bezier(.2,.7,.2,1) var(--wm-reveal-delay, 0ms),
-    transform 760ms cubic-bezier(.2,.7,.2,1) var(--wm-reveal-delay, 0ms);
-  backface-visibility: hidden;
-}
-body.westmun-motion-ready .wm-cinematic-item.wm-cinematic-in {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-}
-
-/* Soft chapter divider, drawn with a single gradient rather than animated particles. */
-#intro,
-#highlights,
-#about,
-#committees,
-#schedule,
-#secretariat,
-#register,
-#faq,
-#contact {
+/* Editorial pacing & scroll margins across globe chapters */
+body:has(#hero) section[id] {
   scroll-margin-top: 84px;
 }
-#highlights::after,
-#about::after,
-#committees::after,
-#schedule::after,
-#secretariat::after,
-#register::after,
-#faq::after,
-#contact::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: min(72vw, 880px);
-  height: 1px;
-  transform: translateX(-50%);
-  pointer-events: none;
-  background: linear-gradient(90deg, transparent, rgba(212,175,55,.26), rgba(243,229,171,.48), rgba(212,175,55,.26), transparent);
-  opacity: .8;
-}
 
-@media (max-width: 640px) {
-  body.westmun-motion-ready .wm-cinematic-item {
-    transform: translate3d(0, 14px, 0);
-    transition-duration: 560ms;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  body.westmun-motion-ready .wm-cinematic-item,
-  body.westmun-motion-ready .wm-cinematic-item.wm-cinematic-in {
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
-  }
-}
-
-
-/* =========================================================
-   WEST MUN — public experience art direction v2
-   Editorial hierarchy, chapter navigation, layered surfaces.
-   Explicitly scoped to the public landing page; hero video,
-   CMS data, registration logic and .wm-app remain untouched.
-   ========================================================= */
-:root {
-  --wm-editorial-ink: #f2efe6;
-  --wm-editorial-muted: #a5a198;
-  --wm-editorial-line: rgba(225, 203, 143, .18);
-  --wm-editorial-gold: #d7b85a;
-}
-
-html:has(#hero) {
-  scroll-behavior: smooth;
-  scroll-padding-top: 88px;
-}
-
-body:has(#hero) {
-  background:
-    radial-gradient(ellipse at 50% 0%, rgba(113, 86, 28, .075), transparent 42%),
-    #070707;
-}
-
-body:has(#hero) #intro,
-body:has(#hero) #highlights,
-body:has(#hero) #about,
-body:has(#hero) #committees,
-body:has(#hero) #schedule,
-body:has(#hero) #secretariat,
-body:has(#hero) #register,
-body:has(#hero) #faq,
-body:has(#hero) #contact,
-body:has(#hero) #announcements,
-body:has(#hero) #sponsors,
-body:has(#hero) #documents {
-  --chapter-gold: rgba(215, 184, 90, .11);
-  scroll-margin-top: 76px;
-  background-image:
-    radial-gradient(ellipse at 95% 8%, var(--chapter-gold), transparent 35%),
-    linear-gradient(180deg, rgba(255,255,255,.012), transparent 28%, rgba(0,0,0,.18));
-  border-top: 1px solid var(--wm-editorial-line);
-}
-
-body:has(#hero) #intro > div,
-body:has(#hero) #highlights > div,
-body:has(#hero) #about > div,
-body:has(#hero) #committees > div,
-body:has(#hero) #schedule > div,
-body:has(#hero) #secretariat > div,
-body:has(#hero) #register > div,
-body:has(#hero) #faq > div,
-body:has(#hero) #contact > div {
-  position: relative;
-}
-
-body:has(#hero) #intro h2,
-body:has(#hero) #highlights h2,
-body:has(#hero) #about h2,
-body:has(#hero) #committees h2,
-body:has(#hero) #schedule h2,
-body:has(#hero) #secretariat h2,
-body:has(#hero) #register h2,
-body:has(#hero) #faq h2,
-body:has(#hero) #contact h2 {
-  font-size: clamp(2.25rem, 5.4vw, 5rem);
-  line-height: .99;
-  letter-spacing: -.045em;
-  max-width: 16ch;
+body:has(#hero) h2 {
   text-wrap: balance;
-  margin-bottom: clamp(1.25rem, 2.4vw, 2rem);
 }
 
-body:has(#hero) #intro p,
-body:has(#hero) #highlights p,
-body:has(#hero) #about p,
-body:has(#hero) #committees p,
-body:has(#hero) #schedule p,
-body:has(#hero) #secretariat p,
-body:has(#hero) #register p,
-body:has(#hero) #faq p,
-body:has(#hero) #contact p {
+body:has(#hero) p {
   text-wrap: pretty;
 }
 
-body:has(#hero) #intro .grid > *,
-body:has(#hero) #highlights .grid > *,
-body:has(#hero) #about .grid > *,
-body:has(#hero) #committees .grid > *,
-body:has(#hero) #secretariat .grid > * {
-  border-color: rgba(215,184,90,.17);
-  background-image: linear-gradient(145deg, rgba(255,255,255,.025), transparent 48%);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.025);
-  transition:
-    border-color .35s ease,
-    background-color .35s ease,
-    box-shadow .45s cubic-bezier(.2,.7,.2,1),
-    transform .45s cubic-bezier(.2,.7,.2,1);
+body:has(#hero) ::selection {
+  background: rgba(198, 166, 107, 0.3);
+  color: #EDEAE2;
 }
 
-body:has(#hero) #intro .grid > *:hover,
-body:has(#hero) #highlights .grid > *:hover,
-body:has(#hero) #about .grid > *:hover,
-body:has(#hero) #committees .grid > *:hover,
-body:has(#hero) #secretariat .grid > *:hover {
-  border-color: rgba(215,184,90,.48);
-  box-shadow: 0 24px 70px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.04);
-}
-
-body:has(#hero) #intro .grid > * h3,
-body:has(#hero) #highlights .grid > * h3,
-body:has(#hero) #about .grid > * h3,
-body:has(#hero) #committees .grid > * h3,
-body:has(#hero) #secretariat .grid > * h3 {
-  letter-spacing: -.02em;
-  line-height: 1.15;
-}
-
-body:has(#hero) #committees .grid > *,
-body:has(#hero) #highlights .grid > * {
-  min-height: 250px;
-}
-
-body:has(#hero) #register .grid > *,
-body:has(#hero) #faq [class*="border"],
-body:has(#hero) #contact [class*="border"] {
-  border-color: rgba(215,184,90,.18);
-}
-
-body:has(#hero) #register a,
-body:has(#hero) #contact a,
-body:has(#hero) #faq button {
-  -webkit-tap-highlight-color: transparent;
-}
-
-body:has(#hero) #register button,
-body:has(#hero) #contact button {
-  min-height: 44px;
-}
-
-/* Compact chapter rail: active section is highlighted while scrolling. */
+/* Vertical Geographical Destination Rail (Desktop) */
 .wm-chapter-nav {
   position: fixed;
   z-index: 35;
   top: 50%;
-  right: clamp(12px, 2.2vw, 32px);
+  right: clamp(14px, 2.2vw, 32px);
   transform: translateY(-50%);
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 4px;
-  padding: 10px 0;
+  gap: 6px;
+  padding: 12px 0;
   opacity: 0;
   pointer-events: none;
-  transition: opacity .35s ease;
+  transition: opacity 0.35s ease;
 }
 
 body:has(#hero) .wm-chapter-nav {
@@ -789,11 +350,18 @@ body:has(#hero) .wm-chapter-nav {
 
 .wm-chapter-nav__rail {
   position: absolute;
-  top: 17px;
-  bottom: 17px;
+  top: 18px;
+  bottom: 18px;
   right: 5px;
   width: 1px;
-  background: linear-gradient(180deg, transparent, rgba(215,184,90,.34) 12%, rgba(215,184,90,.34) 88%, transparent);
+  background: linear-gradient(
+    180deg,
+    transparent,
+    rgba(198, 166, 107, 0.35) 12%,
+    rgba(117, 169, 161, 0.35) 50%,
+    rgba(198, 166, 107, 0.35) 88%,
+    transparent
+  );
   pointer-events: none;
 }
 
@@ -802,31 +370,45 @@ body:has(#hero) .wm-chapter-nav {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 12px;
-  min-height: 27px;
-  color: rgba(242,239,230,.45);
+  gap: 10px;
+  min-height: 26px;
+  color: rgba(237, 234, 226, 0.55);
   text-decoration: none !important;
   outline-offset: 3px;
 }
 
-.wm-chapter-nav__number,
-.wm-chapter-nav__label {
+.wm-chapter-nav__meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   opacity: 0;
-  transform: translateX(5px);
-  transition: opacity .2s ease, transform .2s ease, color .2s ease;
+  transform: translateX(6px);
+  transition: opacity 0.22s ease, transform 0.22s ease;
   pointer-events: none;
+  background: rgba(10, 39, 48, 0.85);
+  border: 1px solid rgba(198, 166, 107, 0.22);
+  padding: 4px 10px;
+  backdrop-filter: blur(8px);
 }
 
 .wm-chapter-nav__number {
   font: 10px/1 var(--font-mono);
-  color: var(--wm-editorial-gold);
+  color: #C6A66B;
+}
+
+.wm-chapter-nav__region {
+  font: 9px/1 var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #75A9A1;
 }
 
 .wm-chapter-nav__label {
   font: 10px/1 var(--font-body);
-  letter-spacing: .13em;
+  letter-spacing: 0.11em;
   text-transform: uppercase;
   white-space: nowrap;
+  color: #EDEAE2;
 }
 
 .wm-chapter-nav__dot {
@@ -835,794 +417,69 @@ body:has(#hero) .wm-chapter-nav {
   display: block;
   width: 11px;
   height: 11px;
-  border: 1px solid rgba(215,184,90,.45);
-  background: #090909;
+  border: 1px solid rgba(198, 166, 107, 0.55);
+  background: #0B2730;
   border-radius: 50%;
-  transition: background .25s ease, border-color .25s ease, transform .25s ease, box-shadow .25s ease;
+  transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
 }
 
-.wm-chapter-nav__link:hover .wm-chapter-nav__number,
-.wm-chapter-nav__link:hover .wm-chapter-nav__label,
-.wm-chapter-nav__link:focus-visible .wm-chapter-nav__number,
-.wm-chapter-nav__link:focus-visible .wm-chapter-nav__label,
-.wm-chapter-nav__link.is-active .wm-chapter-nav__number,
-.wm-chapter-nav__link.is-active .wm-chapter-nav__label {
+.wm-chapter-nav__link:hover .wm-chapter-nav__meta,
+.wm-chapter-nav__link:focus-visible .wm-chapter-nav__meta,
+.wm-chapter-nav__link.is-active .wm-chapter-nav__meta {
   opacity: 1;
   transform: translateX(0);
 }
 
-.wm-chapter-nav__link:hover .wm-chapter-nav__label,
-.wm-chapter-nav__link.is-active .wm-chapter-nav__label {
-  color: var(--wm-editorial-ink);
-}
-
 .wm-chapter-nav__link.is-active .wm-chapter-nav__dot {
-  background: var(--wm-editorial-gold);
-  border-color: #f3e5ab;
-  transform: scale(1.18);
-  box-shadow: 0 0 16px rgba(215,184,90,.3);
+  background: #C6A66B;
+  border-color: #EDEAE2;
+  transform: scale(1.2);
 }
 
 .wm-chapter-nav__link:focus-visible {
-  outline: 1px solid var(--wm-editorial-gold);
+  outline: 1px solid #C6A66B;
   outline-offset: 4px;
 }
 
-.wm-cinematic-item {
+/* Smooth scroll-triggered editorial reveals */
+.wm-scroll-reveal {
   opacity: 0;
-  transform: translate3d(0, 22px, 0);
+  transform: translate3d(0, 20px, 0);
   transition:
-    opacity .72s cubic-bezier(.2,.7,.2,1),
-    transform .82s cubic-bezier(.2,.7,.2,1);
-  transition-delay: var(--wm-reveal-delay, 0ms);
+    opacity 680ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--wm-reveal-delay, 0ms),
+    transform 680ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--wm-reveal-delay, 0ms);
+  backface-visibility: hidden;
 }
 
-.wm-cinematic-item.wm-cinematic-in {
+.wm-scroll-reveal.wm-scroll-reveal--visible {
   opacity: 1;
   transform: translate3d(0, 0, 0);
 }
 
-/* Wider margins and quieter motion on small screens; nav rail stays desktop-only. */
-@media (max-width: 1100px) {
-  .wm-chapter-nav { display: none; }
-}
-
-@media (max-width: 640px) {
-  html:has(#hero) { scroll-padding-top: 70px; }
-  body:has(#hero) #intro,
-  body:has(#hero) #highlights,
-  body:has(#hero) #about,
-  body:has(#hero) #committees,
-  body:has(#hero) #schedule,
-  body:has(#hero) #secretariat,
-  body:has(#hero) #register,
-  body:has(#hero) #faq,
-  body:has(#hero) #contact {
-    background-image:
-      radial-gradient(ellipse at 100% 0%, rgba(215,184,90,.055), transparent 38%),
-      linear-gradient(180deg, rgba(255,255,255,.008), transparent 30%, rgba(0,0,0,.1));
-  }
-
-  body:has(#hero) #intro h2,
-  body:has(#hero) #highlights h2,
-  body:has(#hero) #about h2,
-  body:has(#hero) #committees h2,
-  body:has(#hero) #schedule h2,
-  body:has(#hero) #secretariat h2,
-  body:has(#hero) #register h2,
-  body:has(#hero) #faq h2,
-  body:has(#hero) #contact h2 {
-    font-size: clamp(2.15rem, 10vw, 3.4rem);
-    line-height: 1.02;
-    letter-spacing: -.04em;
-  }
-
-  .wm-cinematic-item {
-    transform: translate3d(0, 12px, 0);
-    transition-duration: .48s;
-    transition-delay: 0ms;
-  }
-
-  body:has(#hero) #committees .grid > *,
-  body:has(#hero) #highlights .grid > * {
-    min-height: auto;
+@media (max-width: 1140px) {
+  .wm-chapter-nav {
+    display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html:has(#hero) { scroll-behavior: auto; }
-  .wm-cinematic-item,
-  .wm-cinematic-item.wm-cinematic-in {
+  html:has(#hero) {
+    scroll-behavior: auto;
+  }
+  body:has(#hero)::after {
+    animation: none !important;
+    transform: scaleX(1);
+    opacity: 0.35;
+  }
+  .wm-scroll-reveal,
+  .wm-scroll-reveal.wm-scroll-reveal--visible {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
   }
-  .wm-chapter-nav__number,
-  .wm-chapter-nav__label,
+  .wm-chapter-nav__meta,
   .wm-chapter-nav__dot {
     transition: none !important;
   }
 }
 
-
-/* =========================================================
-   Motion polish: remove the repeated corner glows and give
-   the content itself the movement. Scoped to the public page.
-   ========================================================= */
-@supports selector(body:has(#hero)) {
-  body:has(#hero) #intro,
-  body:has(#hero) #highlights,
-  body:has(#hero) #about,
-  body:has(#hero) #committees,
-  body:has(#hero) #schedule,
-  body:has(#hero) #secretariat,
-  body:has(#hero) #register,
-  body:has(#hero) #faq,
-  body:has(#hero) #contact,
-  body:has(#hero) #announcements,
-  body:has(#hero) #sponsors,
-  body:has(#hero) #documents {
-    background-image: none !important;
-  }
-
-  /* Cancel the old per-section radial gradients entirely. */
-  body:has(#hero) #highlights::before,
-  body:has(#hero) #about::before,
-  body:has(#hero) #committees::before,
-  body:has(#hero) #schedule::before,
-  body:has(#hero) #secretariat::before,
-  body:has(#hero) #register::before,
-  body:has(#hero) #faq::before,
-  body:has(#hero) #contact::before {
-    content: none !important;
-    animation: none !important;
-    background: none !important;
-  }
-
-  /* Each chapter opens with a clean editorial rule, not a light bloom. */
-  body:has(#hero) #highlights::after,
-  body:has(#hero) #about::after,
-  body:has(#hero) #committees::after,
-  body:has(#hero) #schedule::after,
-  body:has(#hero) #secretariat::after,
-  body:has(#hero) #register::after,
-  body:has(#hero) #faq::after,
-  body:has(#hero) #contact::after {
-    background: linear-gradient(90deg, transparent, rgba(215,184,90,.26), transparent);
-    width: min(52vw, 560px);
-    opacity: .65;
-  }
-}
-
-/* Headings enter with a short, clean rise and tracking settle. */
-body.westmun-motion-ready .wm-title-motion {
-  transform: translate3d(0, 18px, 0);
-  opacity: 0;
-  letter-spacing: -.025em;
-  transition:
-    opacity 680ms cubic-bezier(.16,1,.3,1),
-    transform 780ms cubic-bezier(.16,1,.3,1),
-    letter-spacing 900ms cubic-bezier(.16,1,.3,1);
-}
-
-body.westmun-motion-ready .wm-title-motion.wm-cinematic-in {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-  letter-spacing: -.045em;
-}
-
-/* Cards reveal in a rhythm; hover gives them depth without a glow. */
-body.westmun-motion-ready .wm-card-motion {
-  transition-delay: calc(var(--wm-card-index, 0) * 75ms);
-  transform-origin: 50% 70%;
-  will-change: transform, opacity;
-}
-
-body:has(#hero) .wm-card-motion {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-  transition:
-    transform 520ms cubic-bezier(.2,.75,.25,1),
-    border-color 360ms ease,
-    box-shadow 420ms ease,
-    background-color 360ms ease;
-}
-
-body:has(#hero) .wm-card-motion::after {
-  content: "";
-  position: absolute;
-  z-index: 2;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  transform: translateX(-115%);
-  background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.055) 49%, transparent 63%);
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  body:has(#hero) .wm-card-motion:hover {
-    transform: translate3d(0, -7px, 0);
-    border-color: rgba(215,184,90,.42);
-    box-shadow: 0 22px 48px rgba(0,0,0,.25);
-  }
-
-  body:has(#hero) .wm-card-motion:hover::after {
-    opacity: 1;
-    transform: translateX(115%);
-    transition: transform 800ms cubic-bezier(.2,.7,.2,1), opacity 180ms ease;
-  }
-
-  body:has(#hero) .wm-card-motion:hover img,
-  body:has(#hero) .wm-image-motion:hover {
-    transform: scale(1.035);
-  }
-}
-
-body:has(#hero) .wm-card-motion img,
-body:has(#hero) .wm-image-motion {
-  transition: transform 900ms cubic-bezier(.2,.7,.2,1);
-  transform-origin: center;
-}
-
-/* Buttons feel responsive instead of simply changing color. */
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  body:has(#hero) #intro button:hover,
-  body:has(#hero) #highlights button:hover,
-  body:has(#hero) #about button:hover,
-  body:has(#hero) #committees button:hover,
-  body:has(#hero) #schedule button:hover,
-  body:has(#hero) #secretariat button:hover,
-  body:has(#hero) #register button:hover,
-  body:has(#hero) #faq button:hover,
-  body:has(#hero) #contact button:hover {
-    transform: translateY(-2px);
-  }
-
-  body:has(#hero) #intro button:active,
-  body:has(#hero) #highlights button:active,
-  body:has(#hero) #about button:active,
-  body:has(#hero) #committees button:active,
-  body:has(#hero) #schedule button:active,
-  body:has(#hero) #secretariat button:active,
-  body:has(#hero) #register button:active,
-  body:has(#hero) #faq button:active,
-  body:has(#hero) #contact button:active {
-    transform: translateY(0) scale(.985);
-  }
-}
-
-/* Make anchor jumps feel cinematic while keeping motion brief. */
-@keyframes wm-anchor-arrive {
-  0% { filter: brightness(.92); }
-  45% { filter: brightness(1.045); }
-  100% { filter: brightness(1); }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  body:has(#hero) #intro:target,
-  body:has(#hero) #highlights:target,
-  body:has(#hero) #about:target,
-  body:has(#hero) #committees:target,
-  body:has(#hero) #schedule:target,
-  body:has(#hero) #secretariat:target,
-  body:has(#hero) #register:target,
-  body:has(#hero) #faq:target,
-  body:has(#hero) #contact:target {
-    animation: wm-anchor-arrive 700ms ease-out both;
-  }
-}
-
-@media (max-width: 640px) {
-  body:has(#hero) .wm-card-motion:hover {
-    transform: none;
-  }
-  body:has(#hero) .wm-card-motion::after {
-    content: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  body:has(#hero) .wm-card-motion,
-  body:has(#hero) .wm-card-motion::after,
-  body:has(#hero) .wm-card-motion img,
-  body:has(#hero) .wm-image-motion,
-  body:has(#hero) .wm-title-motion,
-  body:has(#hero) #intro button,
-  body:has(#hero) #highlights button,
-  body:has(#hero) #about button,
-  body:has(#hero) #committees button,
-  body:has(#hero) #schedule button,
-  body:has(#hero) #secretariat button,
-  body:has(#hero) #register button,
-  body:has(#hero) #faq button,
-  body:has(#hero) #contact button {
-    transition: none !important;
-    animation: none !important;
-    transform: none !important;
-    filter: none !important;
-  }
-}
-
-
-/* =========================================================
-   WEST MUN — dark cinematic identity reset
-   Public page only. Keep the established black-and-gold identity.
-   Hero video, backend, CMS, registration, and .wm-app dashboards
-   remain untouched.
-   ========================================================= */
-body:has(#hero) {
-  --wm-editorial-bg: #070707;
-  --wm-editorial-panel: #0d0d0f;
-  --wm-editorial-gold: #d4af37;
-  --wm-editorial-line: rgba(212,175,55,.2);
-}
-
-/* Keep every chapter dark, but vary depth and pacing so the page
-   feels composed rather than a stack of identical black sections. */
-body:has(#hero) #intro,
-body:has(#hero) #about,
-body:has(#hero) #schedule,
-body:has(#hero) #faq,
-body:has(#hero) #contact {
-  background: #080808 !important;
-  color: #f5f2eb !important;
-  border-color: rgba(212,175,55,.16) !important;
-}
-body:has(#hero) #highlights,
-body:has(#hero) #committees,
-body:has(#hero) #secretariat,
-body:has(#hero) #register,
-body:has(#hero) #announcements,
-body:has(#hero) #sponsors,
-body:has(#hero) #documents {
-  background: #0b0b0d !important;
-  color: #f5f2eb !important;
-  border-color: rgba(212,175,55,.16) !important;
-}
-
-/* Oversized, tightly set editorial headings without changing copy. */
-body:has(#hero) #intro h2,
-body:has(#hero) #highlights h2,
-body:has(#hero) #about h2,
-body:has(#hero) #committees h2,
-body:has(#hero) #schedule h2,
-body:has(#hero) #secretariat h2,
-body:has(#hero) #register h2,
-body:has(#hero) #faq h2,
-body:has(#hero) #contact h2,
-body:has(#hero) #announcements h2,
-body:has(#hero) #sponsors h2,
-body:has(#hero) #documents h2 {
-  color: #f5f2eb !important;
-  font-family: var(--font-serif) !important;
-  font-weight: 500 !important;
-  letter-spacing: -.045em !important;
-  line-height: .98 !important;
-  font-size: clamp(2.8rem, 6vw, 5.4rem) !important;
-}
-
-/* Gold stays an accent, not a glowing fog behind every chapter. */
-body:has(#hero) #intro::before,
-body:has(#hero) #highlights::before,
-body:has(#hero) #about::before,
-body:has(#hero) #committees::before,
-body:has(#hero) #schedule::before,
-body:has(#hero) #secretariat::before,
-body:has(#hero) #register::before,
-body:has(#hero) #faq::before,
-body:has(#hero) #contact::before {
-  background: none !important;
-  animation: none !important;
-  opacity: 0 !important;
-}
-body:has(#hero) #intro,
-body:has(#hero) #highlights,
-body:has(#hero) #about,
-body:has(#hero) #committees,
-body:has(#hero) #schedule,
-body:has(#hero) #secretariat,
-body:has(#hero) #register,
-body:has(#hero) #faq,
-body:has(#hero) #contact {
-  border-top: 1px solid rgba(212,175,55,.16) !important;
-}
-
-/* Replace generic rounded widgets with cleaner, architectural panels. */
-body:has(#hero) #intro .grid > *,
-body:has(#hero) #about .grid > *,
-body:has(#hero) #schedule .grid > *,
-body:has(#hero) #faq .grid > *,
-body:has(#hero) #contact .grid > *,
-body:has(#hero) #highlights .group,
-body:has(#hero) #committees .group,
-body:has(#hero) #secretariat .group,
-body:has(#hero) #register .group {
-  border-radius: 2px !important;
-}
-body:has(#hero) #intro .bg-\\[\\#0d0d0e\\],
-body:has(#hero) #intro .bg-\\[\\#0a0a0b\\],
-body:has(#hero) #about .bg-\\[\\#0c0c0e\\],
-body:has(#hero) #about .bg-\\[\\#121215\\] {
-  background: #101012 !important;
-}
-body:has(#hero) #highlights .group,
-body:has(#hero) #committees .group,
-body:has(#hero) #secretariat .group,
-body:has(#hero) #register .group {
-  background: #101012 !important;
-  border-color: rgba(212,175,55,.17) !important;
-  box-shadow: none !important;
-  transition: transform .45s cubic-bezier(.2,.7,.2,1), border-color .35s ease, background-color .35s ease !important;
-}
-body:has(#hero) #highlights .group:hover,
-body:has(#hero) #committees .group:hover,
-body:has(#hero) #secretariat .group:hover,
-body:has(#hero) #register .group:hover {
-  transform: translateY(-5px);
-  background: #151416 !important;
-  border-color: rgba(212,175,55,.48) !important;
-  box-shadow: 0 18px 45px rgba(0,0,0,.28) !important;
-}
-
-/* More cinematic, directional entrances without constant animation loops. */
-@keyframes wm-editorial-enter {
-  from { opacity: 0; transform: translateY(30px); clip-path: inset(0 0 10% 0); }
-  to { opacity: 1; transform: translateY(0); clip-path: inset(0 0 0 0); }
-}
-body:has(#hero).westmun-motion-ready .wm-title-motion.wm-cinematic-in {
-  animation: wm-editorial-enter .85s cubic-bezier(.16,1,.3,1) both;
-}
-body:has(#hero) .wm-card-motion {
-  transition: transform .5s cubic-bezier(.2,.7,.2,1), border-color .35s ease, background-color .35s ease !important;
-}
-body:has(#hero) .wm-image-motion {
-  transition: transform .9s cubic-bezier(.2,.7,.2,1), filter .6s ease;
-  filter: saturate(.82) contrast(1.04);
-}
-body:has(#hero) .wm-image-motion:hover {
-  transform: scale(1.035);
-  filter: saturate(1) contrast(1.04);
-}
-@media (max-width: 640px) {
-  body:has(#hero) #intro,
-  body:has(#hero) #highlights,
-  body:has(#hero) #about,
-  body:has(#hero) #committees,
-  body:has(#hero) #schedule,
-  body:has(#hero) #secretariat,
-  body:has(#hero) #register,
-  body:has(#hero) #faq,
-  body:has(#hero) #contact {
-    padding-top: 4.25rem !important;
-    padding-bottom: 4.25rem !important;
-  }
-  body:has(#hero) #intro h2,
-  body:has(#hero) #highlights h2,
-  body:has(#hero) #about h2,
-  body:has(#hero) #committees h2,
-  body:has(#hero) #schedule h2,
-  body:has(#hero) #secretariat h2,
-  body:has(#hero) #register h2,
-  body:has(#hero) #faq h2,
-  body:has(#hero) #contact h2 {
-    font-size: clamp(2.5rem, 11vw, 4rem) !important;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  body:has(#hero) .wm-title-motion.wm-cinematic-in { animation: none !important; }
-  body:has(#hero) .wm-image-motion,
-  body:has(#hero) .wm-card-motion { transition: none !important; }
-}
-
-
-/* ============================================================
-   Orbital section detailing — a restrained Saturn-ring motif.
-   Applied only to selected public sections; never touches the
-   scroll-controlled hero video or dashboard surfaces.
-   ============================================================ */
-#highlights,
-#committees,
-#secretariat {
-  isolation: isolate;
-  contain: style;
-  overflow: visible;
-}
-
-#highlights::after,
-#committees::after,
-#secretariat::after {
-  content: "";
-  position: absolute;
-  z-index: 0;
-  pointer-events: none;
-  width: min(116vw, 1540px);
-  height: clamp(180px, 34vw, 470px);
-  left: 50%;
-  top: 50%;
-  border: 1px solid rgba(212, 175, 55, 0.34);
-  border-radius: 50%;
-  transform: translate(-50%, -50%) rotate(-13deg) scaleY(0.44);
-  opacity: 0.76;
-  box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.025);
-}
-
-/* A second, offset orbital trace adds depth without a neon/glow effect. */
-#highlights::before,
-#committees::before,
-#secretariat::before {
-  content: "";
-  position: absolute;
-  z-index: 0;
-  pointer-events: none;
-  width: min(108vw, 1430px);
-  height: clamp(150px, 29vw, 390px);
-  left: 50%;
-  top: 50%;
-  border: 1px solid rgba(243, 229, 171, 0.13);
-  border-radius: 50%;
-  transform: translate(-50%, -50%) rotate(8deg) scaleY(0.42);
-  opacity: 0.8;
-}
-
-/* Vary the orbit angle and vertical placement so it feels designed,
-   not like the same decorative stamp repeated on every section. */
-#committees::after {
-  top: 47%;
-  transform: translate(-50%, -50%) rotate(10deg) scaleY(0.39);
-}
-
-#committees::before {
-  top: 47%;
-  transform: translate(-50%, -50%) rotate(-7deg) scaleY(0.37);
-}
-
-#secretariat::after {
-  top: 54%;
-  transform: translate(-50%, -50%) rotate(-18deg) scaleY(0.46);
-}
-
-#secretariat::before {
-  top: 54%;
-  transform: translate(-50%, -50%) rotate(4deg) scaleY(0.4);
-}
-
-@media (max-width: 640px) {
-  #highlights::after,
-  #committees::after,
-  #secretariat::after {
-    width: 138vw;
-    height: 210px;
-    transform: translate(-50%, -50%) rotate(-13deg) scaleY(0.42);
-    opacity: 0.58;
-  }
-
-  #highlights::before,
-  #committees::before,
-  #secretariat::before {
-    width: 126vw;
-    height: 180px;
-    opacity: 0.48;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  #highlights::before,
-  #highlights::after,
-  #committees::before,
-  #committees::after,
-  #secretariat::before,
-  #secretariat::after {
-    animation: none !important;
-    transition: none !important;
-  }
-}
-
-
-/* Orbital visibility + safe stacking: rings sit above the section paint,
-   but behind real content so they cannot cover text, buttons, or cards. */
-body:has(#hero) #highlights,
-body:has(#hero) #committees,
-body:has(#hero) #secretariat {
-  position: relative;
-  isolation: isolate;
-}
-body:has(#hero) #highlights > div,
-body:has(#hero) #committees > div,
-body:has(#hero) #secretariat > div {
-  position: relative;
-  z-index: 1;
-}
-
-/* Keep editorial type from colliding with multi-line headings on smaller
-   widths; preserve the hierarchy without forcing ultra-tight line spacing. */
-body:has(#hero) #intro h2,
-body:has(#hero) #highlights h2,
-body:has(#hero) #about h2,
-body:has(#hero) #committees h2,
-body:has(#hero) #schedule h2,
-body:has(#hero) #secretariat h2,
-body:has(#hero) #register h2,
-body:has(#hero) #faq h2,
-body:has(#hero) #contact h2,
-body:has(#hero) #announcements h2,
-body:has(#hero) #sponsors h2,
-body:has(#hero) #documents h2 {
-  line-height: 1.08 !important;
-  overflow-wrap: anywhere;
-  text-wrap: balance;
-}
-@media (max-width: 640px) {
-  body:has(#hero) #intro h2,
-  body:has(#hero) #highlights h2,
-  body:has(#hero) #about h2,
-  body:has(#hero) #committees h2,
-  body:has(#hero) #schedule h2,
-  body:has(#hero) #secretariat h2,
-  body:has(#hero) #register h2,
-  body:has(#hero) #faq h2,
-  body:has(#hero) #contact h2,
-  body:has(#hero) #announcements h2,
-  body:has(#hero) #sponsors h2,
-  body:has(#hero) #documents h2 {
-    font-size: clamp(2.2rem, 10vw, 3.6rem) !important;
-    letter-spacing: -.03em !important;
-    line-height: 1.08 !important;
-  }
-}
-
-
-/* Delegate Knowledge Base — keep the FAQ section intro readable and stable
-   across desktop/mobile widths without changing FAQ content or behavior. */
-body:has(#hero) #faq {
-  overflow-x: clip;
-}
-
-body:has(#hero) #faq h2 {
-  width: 100%;
-  max-width: 22ch !important;
-  margin-inline: auto;
-  padding-inline: clamp(0rem, 1.5vw, 1rem);
-  font-size: clamp(2.15rem, 5.2vw, 4.6rem) !important;
-  line-height: 1.08 !important;
-  letter-spacing: -.035em !important;
-  text-wrap: balance;
-  overflow-wrap: normal;
-  word-break: normal;
-}
-
-body:has(#hero) #faq h2 + p {
-  width: min(100% - 2rem, 48rem);
-  max-width: 48rem;
-  margin: .9rem auto 0;
-  line-height: 1.75;
-  text-wrap: pretty;
-  overflow-wrap: break-word;
-}
-
-@media (max-width: 640px) {
-  body:has(#hero) #faq h2 {
-    max-width: 17ch !important;
-    padding-inline: .25rem;
-    font-size: clamp(2rem, 9.2vw, 3.25rem) !important;
-    line-height: 1.1 !important;
-    letter-spacing: -.025em !important;
-  }
-
-  body:has(#hero) #faq h2 + p {
-    width: calc(100% - 2rem);
-    margin-top: .75rem;
-    font-size: .95rem;
-    line-height: 1.7;
-  }
-}
-
-
-/* Cinematic public-page reveals: animate opacity/transform only, never layout. */
-.wm-scroll-reveal {
-  opacity: 0;
-  transform: translate3d(0, 22px, 0);
-  transition: opacity 680ms cubic-bezier(0.2, 0.7, 0.2, 1), transform 680ms cubic-bezier(0.2, 0.7, 0.2, 1);
-  transition-delay: var(--wm-reveal-delay, 0ms);
-}
-.wm-scroll-reveal.wm-scroll-reveal--visible {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-}
-@media (prefers-reduced-motion: reduce) {
-  .wm-scroll-reveal,
-  .wm-scroll-reveal.wm-scroll-reveal--visible {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-}
-
-
-/* Public site: reduce template-like glow, shimmer and over-animated card effects. */
-body:not(.wm-app) .shimmer-gold,
-body:not(.wm-app) .shimmer-platinum {
-  animation: none !important;
-  background: none !important;
-  -webkit-text-fill-color: currentColor !important;
-}
-#highlights::before,
-#about::before,
-#committees::before,
-#schedule::before,
-#secretariat::before,
-#register::before {
-  opacity: .22;
-  background: linear-gradient(180deg, rgba(255,255,255,.012), transparent 45%, rgba(0,0,0,.08));
-}
-#highlights .group:hover,
-#about .group:hover,
-#committees .group:hover,
-#secretariat .group:hover,
-#register .group:hover {
-  box-shadow: none;
-}
-
-
-/* Editorial reset for the public conference site.
-   Prefer typography, real content and rules over repeated UI-card patterns. */
-body:not(.wm-app) .gold-gradient-text {
-  background: none !important;
-  -webkit-background-clip: initial !important;
-  -webkit-text-fill-color: #d4af37 !important;
-  color: #d4af37 !important;
-}
-body:not(.wm-app) #intro [class*="grid"] > *,
-body:not(.wm-app) #highlights [class*="grid"] > *,
-body:not(.wm-app) #about [class*="grid"] > *,
-body:not(.wm-app) #committees [class*="grid"] > *,
-body:not(.wm-app) #secretariat [class*="grid"] > * {
-  box-shadow: none !important;
-}
-body:not(.wm-app) #intro [class*="grid"] > *,
-body:not(.wm-app) #highlights [class*="grid"] > * {
-  border-radius: 0 !important;
-}
-body:not(.wm-app) #intro [class*="grid"] > *,
-body:not(.wm-app) #highlights [class*="grid"] > * {
-  background: transparent !important;
-  border-width: 0 0 1px !important;
-  border-color: rgba(255,255,255,.13) !important;
-  padding-left: 0 !important;
-  padding-right: 1.25rem !important;
-}
-body:not(.wm-app) #intro [class*="grid"] > *:hover,
-body:not(.wm-app) #highlights [class*="grid"] > *:hover,
-body:not(.wm-app) #about [class*="grid"] > *:hover,
-body:not(.wm-app) #committees [class*="grid"] > *:hover,
-body:not(.wm-app) #secretariat [class*="grid"] > *:hover {
-  transform: none !important;
-  border-color: rgba(212,175,55,.35) !important;
-  box-shadow: none !important;
-}
-body:not(.wm-app) #intro [class*="grid"] > * > div:first-child,
-body:not(.wm-app) #highlights [class*="grid"] > * > div:first-child {
-  background: transparent !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  transform: none !important;
-}
-body:not(.wm-app) #committees article,
-body:not(.wm-app) #secretariat article {
-  border-radius: 0 !important;
-  box-shadow: none !important;
-}
-body:not(.wm-app) #committees article:hover,
-body:not(.wm-app) #secretariat article:hover {
-  transform: none !important;
-  box-shadow: none !important;
-}
-body:not(.wm-app) section[id] {
-  scroll-margin-top: 88px;
-}
-@media (max-width: 767px) {
-  body:not(.wm-app) section[id] {
-    padding-top: 4.5rem;
-    padding-bottom: 4.5rem;
-  }
-}

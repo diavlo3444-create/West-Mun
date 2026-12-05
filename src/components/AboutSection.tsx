@@ -8,7 +8,7 @@ export const AboutSection: React.FC = React.memo(() => {
   const { ref, isInView } = useInView<HTMLElement>();
   const { t } = useCmsContent();
 
-  const eyebrow = t('about_eyebrow', 'Institutional Profile · Riyadh 2027');
+  const eyebrow = t('about_eyebrow', 'Europe · Institutional Profile');
   const title = t('about_title', 'About Western Model United Nations');
   const description = t(
     'about_description',
@@ -51,130 +51,154 @@ export const AboutSection: React.FC = React.memo(() => {
   );
 
   return (
-    <section id="about" ref={ref} className="section-content-visibility relative z-20 py-24 sm:py-32 bg-[#070707] text-white border-t border-neutral-900">
+    <section
+      id="about"
+      ref={ref}
+      className="section-content-visibility relative z-20 py-24 sm:py-32 text-[#EDEAE2] border-t border-[#C6A66B]/18 bg-gradient-to-b from-[#092229]/72 via-[#092229]/56 to-[#092229]/72"
+    >
       <div className="max-w-7xl mx-auto px-5 sm:px-8 md:px-12">
         {/* Section Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
-          transition={{ duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
+          transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
           className="max-w-3xl mb-16"
         >
-          <div className="flex items-center gap-2 mb-3">
-            <span className="w-8 h-[1px] bg-[#d4af37]" />
-            <span className="text-xs uppercase tracking-widest text-[#d4af37] font-semibold">
+          <div className="flex items-center gap-3 mb-4">
+            <span className="font-mono text-[10px] tracking-[0.24em] text-[#C6A66B]">02</span>
+            <span className="w-8 h-px bg-[#C6A66B]/70" />
+            <span className="text-[11px] uppercase tracking-[0.22em] text-[#75A9A1] font-mono">
               {eyebrow}
             </span>
           </div>
           <h2
-            className="text-3xl sm:text-5xl font-serif font-normal text-white tracking-tight leading-tight mb-6"
+            className="text-3xl sm:text-5xl font-serif font-normal text-[#EDEAE2] tracking-tight leading-tight mb-6"
             style={{ fontFamily: 'var(--font-heading)' }}
           >
             {title}
           </h2>
-          <p className="text-neutral-300 text-base sm:text-lg leading-relaxed font-light">
+          <p className="text-[#EDEAE2]/85 text-base sm:text-lg leading-relaxed font-light">
             {description}
           </p>
         </motion.div>
 
-        {/* 2-Column Split: Mission & Vision / Expectations */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-16">
-          {/* Mission & Vision */}
+        {/* 2-Column Split: Mission & Vision / Expectations & Fact Sheet */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-12 mb-12">
+          {/* Mission & Why Attend */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
-            transition={{ duration: 0.6, delay: 0.1, ease: [0.25, 0.1, 0.25, 1] }}
+            transition={{ duration: 0.6, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
             className="space-y-8"
           >
-            <div className="p-8 bg-[#0c0c0e] border border-neutral-800 rounded-sm hover:border-[#d4af37]/30 transition-colors">
-              <div className="flex items-center gap-3 mb-4 text-[#d4af37]">
+            <article className="p-8 bg-[#0B2A33]/78 backdrop-blur-md border border-[#C6A66B]/25 rounded-sm hover:border-[#C6A66B]/55 transition-colors">
+              <div className="flex items-center gap-3 mb-4 text-[#C6A66B]">
                 <Target className="w-5 h-5" />
-                <h3 className="text-xl font-serif text-white">{missionTitle}</h3>
+                <h3
+                  className="text-xl font-serif text-[#EDEAE2]"
+                  style={{ fontFamily: 'var(--font-heading)' }}
+                >
+                  {missionTitle}
+                </h3>
               </div>
-              <p className="text-neutral-400 text-sm leading-relaxed mb-4">
+              <p className="text-[#EDEAE2]/80 text-sm leading-relaxed mb-6 font-light">
                 {missionText}
               </p>
-              <div className="p-4 bg-[#121215] border-l-2 border-[#d4af37] text-xs text-neutral-300">
-                <span className="text-[#d4af37] font-semibold block mb-1">{themeTitle}</span>
-                {themeText}
+              <div className="pt-4 border-t border-[#C6A66B]/25 text-xs text-[#EDEAE2]/85">
+                <span className="text-[#C6A66B] font-mono uppercase tracking-[0.16em] text-[10px] block mb-1.5">
+                  {themeTitle}
+                </span>
+                <p className="font-light leading-relaxed">{themeText}</p>
               </div>
-            </div>
+            </article>
 
-            <div className="p-8 bg-[#0c0c0e] border border-neutral-800 rounded-sm hover:border-[#d4af37]/30 transition-colors">
-              <div className="flex items-center gap-3 mb-4 text-[#d4af37]">
+            <article className="p-8 bg-[#0B2A33]/78 backdrop-blur-md border border-[#C6A66B]/25 rounded-sm hover:border-[#C6A66B]/55 transition-colors">
+              <div className="flex items-center gap-3 mb-4 text-[#C6A66B]">
                 <Award className="w-5 h-5" />
-                <h3 className="text-xl font-serif text-white">{whyTitle}</h3>
+                <h3
+                  className="text-xl font-serif text-[#EDEAE2]"
+                  style={{ fontFamily: 'var(--font-heading)' }}
+                >
+                  {whyTitle}
+                </h3>
               </div>
-              <ul className="space-y-3 text-sm text-neutral-400">
-                <li className="flex items-start gap-2.5">
-                  <span className="text-[#d4af37] font-serif text-base">✦</span>
+              <ul className="space-y-3.5 text-sm text-[#EDEAE2]/80 font-light">
+                <li className="flex items-start gap-3">
+                  <span className="text-[#C6A66B] font-serif text-base leading-none mt-0.5">✦</span>
                   <span>{whyBullet1}</span>
                 </li>
-                <li className="flex items-start gap-2.5">
-                  <span className="text-[#d4af37] font-serif text-base">✦</span>
+                <li className="flex items-start gap-3">
+                  <span className="text-[#C6A66B] font-serif text-base leading-none mt-0.5">✦</span>
                   <span>{whyBullet2}</span>
                 </li>
-                <li className="flex items-start gap-2.5">
-                  <span className="text-[#d4af37] font-serif text-base">✦</span>
+                <li className="flex items-start gap-3">
+                  <span className="text-[#C6A66B] font-serif text-base leading-none mt-0.5">✦</span>
                   <span>{whyBullet3}</span>
                 </li>
               </ul>
-            </div>
+            </article>
           </motion.div>
 
-          {/* What Delegates Can Expect + Facts Sheet */}
+          {/* Format + Facts Sheet */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
-            transition={{ duration: 0.6, delay: 0.2, ease: [0.25, 0.1, 0.25, 1] }}
+            transition={{ duration: 0.6, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
             className="space-y-8"
           >
-            <div className="p-8 bg-[#0c0c0e] border border-neutral-800 rounded-sm hover:border-[#d4af37]/30 transition-colors">
-              <div className="flex items-center gap-3 mb-4 text-[#d4af37]">
-                <Users2 className="w-5 h-5" />
-                <h3 className="text-xl font-serif text-white">{expectationsTitle}</h3>
+            <article className="p-8 bg-[#0B2A33]/78 backdrop-blur-md border border-[#C6A66B]/25 rounded-sm hover:border-[#C6A66B]/55 transition-colors h-full flex flex-col justify-between">
+              <div>
+                <div className="flex items-center gap-3 mb-4 text-[#C6A66B]">
+                  <Users2 className="w-5 h-5" />
+                  <h3
+                    className="text-xl font-serif text-[#EDEAE2]"
+                    style={{ fontFamily: 'var(--font-heading)' }}
+                  >
+                    {expectationsTitle}
+                  </h3>
+                </div>
+                <p className="text-[#EDEAE2]/80 text-sm leading-relaxed mb-8 font-light">
+                  {expectationsText}
+                </p>
               </div>
-              <p className="text-neutral-400 text-sm leading-relaxed mb-6">
-                {expectationsText}
-              </p>
 
-              {/* Conference Facts Table with Mandatory TBA policy */}
-              <div className="border border-neutral-800 rounded-sm overflow-hidden">
-                <div className="bg-[#141418] px-4 py-2.5 border-b border-neutral-800 text-xs font-semibold uppercase tracking-wider text-[#d4af37]">
+              {/* Conference Fact Sheet Table with Mandatory TBA Policy */}
+              <div className="border border-[#C6A66B]/30 rounded-sm overflow-hidden">
+                <div className="bg-[#123C46]/90 px-4 py-3 border-b border-[#C6A66B]/25 text-[11px] font-mono uppercase tracking-[0.2em] text-[#C6A66B]">
                   Conference Fact Sheet
                 </div>
-                <dl className="divide-y divide-neutral-800/80 text-xs">
-                  <div className="px-4 py-3 flex justify-between items-center bg-[#09090b]">
-                    <dt className="text-neutral-400 flex items-center gap-2">
-                      <Calendar className="w-3.5 h-3.5 text-[#d4af37]" />
+                <dl className="divide-y divide-[#C6A66B]/18 text-xs">
+                  <div className="px-4 py-3.5 flex justify-between items-center gap-4 bg-[#082027]/75">
+                    <dt className="text-[#75A9A1] flex items-center gap-2 shrink-0">
+                      <Calendar className="w-3.5 h-3.5 text-[#C6A66B]" />
                       <span>Dates</span>
                     </dt>
-                    <dd className="font-mono text-white font-medium">{factsDates}</dd>
+                    <dd className="font-mono text-[#EDEAE2] font-medium text-right">{factsDates}</dd>
                   </div>
-                  <div className="px-4 py-3 flex justify-between items-center bg-[#0e0e11]">
-                    <dt className="text-neutral-400 flex items-center gap-2">
-                      <MapPin className="w-3.5 h-3.5 text-[#d4af37]" />
+                  <div className="px-4 py-3.5 flex justify-between items-center gap-4 bg-[#0B2A33]/75">
+                    <dt className="text-[#75A9A1] flex items-center gap-2 shrink-0">
+                      <MapPin className="w-3.5 h-3.5 text-[#C6A66B]" />
                       <span>Venue / Host City</span>
                     </dt>
-                    <dd className="font-mono text-white font-medium">{factsVenue}</dd>
+                    <dd className="font-mono text-[#EDEAE2] font-medium text-right">{factsVenue}</dd>
                   </div>
-                  <div className="px-4 py-3 flex justify-between items-center bg-[#09090b]">
-                    <dt className="text-neutral-400 flex items-center gap-2">
-                      <Building className="w-3.5 h-3.5 text-[#d4af37]" />
+                  <div className="px-4 py-3.5 flex justify-between items-center gap-4 bg-[#082027]/75">
+                    <dt className="text-[#75A9A1] flex items-center gap-2 shrink-0">
+                      <Building className="w-3.5 h-3.5 text-[#C6A66B]" />
                       <span>Delegations</span>
                     </dt>
-                    <dd className="font-mono text-white font-medium">{factsDelegations}</dd>
+                    <dd className="font-mono text-[#EDEAE2] font-medium text-right">{factsDelegations}</dd>
                   </div>
-                  <div className="px-4 py-3 flex justify-between items-center bg-[#0e0e11]">
-                    <dt className="text-neutral-400 flex items-center gap-2">
-                      <Globe className="w-3.5 h-3.5 text-[#d4af37]" />
+                  <div className="px-4 py-3.5 flex justify-between items-center gap-4 bg-[#0B2A33]/75">
+                    <dt className="text-[#75A9A1] flex items-center gap-2 shrink-0">
+                      <Globe className="w-3.5 h-3.5 text-[#C6A66B]" />
                       <span>Language</span>
                     </dt>
-                    <dd className="font-mono text-white font-medium">{factsLanguage}</dd>
+                    <dd className="font-mono text-[#EDEAE2] font-medium text-right">{factsLanguage}</dd>
                   </div>
                 </dl>
               </div>
-            </div>
+            </article>
           </motion.div>
         </div>
       </div>

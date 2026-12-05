@@ -26,30 +26,50 @@ const JOURNEY = [
 ];
 
 export const ExperienceSection: React.FC = React.memo(() => (
-  <section id="experience" className="relative z-20 border-t border-neutral-800 bg-[#090909] py-24 sm:py-32 text-white">
+  <section
+    id="experience"
+    className="relative z-20 border-t border-[#C6A66B]/18 bg-gradient-to-b from-[#082027]/74 via-[#092229]/52 to-[#0A2730]/82 py-24 sm:py-32 text-[#EDEAE2]"
+  >
     <div className="mx-auto max-w-6xl px-5 sm:px-8 md:px-12">
-      <div className="mb-16 grid gap-8 border-b border-neutral-800 pb-10 md:grid-cols-[1.1fr_0.9fr] md:items-end">
+      <div className="mb-16 grid gap-8 border-b border-[#C6A66B]/25 pb-10 md:grid-cols-[1.1fr_0.9fr] md:items-end">
         <div>
-          <p className="mb-5 flex items-center gap-3 text-[10px] uppercase tracking-[0.24em] text-[#c5a059]">
-            <span className="h-px w-8 bg-[#c5a059]" />
-            The WEST MUN experience
+          <p className="mb-5 flex items-center gap-3 text-[11px] font-mono uppercase tracking-[0.24em] text-[#75A9A1]">
+            <span className="font-mono text-[#C6A66B]">06</span>
+            <span className="h-px w-8 bg-[#C6A66B]/70" />
+            Oceania · The WEST MUN experience
           </p>
-          <h2 className="max-w-2xl text-4xl font-normal leading-[1.12] tracking-tight sm:text-6xl" style={{ fontFamily: 'var(--font-heading)' }}>
-            It doesn't end when the committee does.
+          <h2
+            className="max-w-2xl text-4xl font-normal leading-[1.12] tracking-tight sm:text-6xl text-[#EDEAE2]"
+            style={{ fontFamily: 'var(--font-heading)' }}
+          >
+            It doesn&apos;t end when the committee does.
           </h2>
         </div>
-        <p className="max-w-md text-sm leading-7 text-neutral-400 md:justify-self-end">
+        <p className="max-w-md text-sm leading-7 text-[#EDEAE2]/80 font-light md:justify-self-end">
           A conference is built from the people in the room: the questions they ask, the positions they challenge, and the work they do together.
         </p>
       </div>
 
-      <div>
+      <div className="bg-[#0B2A33]/55 backdrop-blur-sm border-t border-[#C6A66B]/20 px-4 sm:px-8">
         {JOURNEY.map((item) => (
-          <article key={item.number} className="group grid gap-5 border-b border-neutral-800 py-8 transition-colors hover:border-[#c5a059]/60 md:grid-cols-[90px_1fr_1fr_170px] md:items-center">
-            <span className="font-mono text-xs text-[#c5a059]">{item.number}</span>
-            <h3 className="text-2xl font-normal tracking-tight sm:text-3xl" style={{ fontFamily: 'var(--font-heading)' }}>{item.title}</h3>
-            <p className="max-w-md text-sm leading-6 text-neutral-400">{item.description}</p>
-            <a href={item.href} className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#c5a059] transition-colors hover:text-[#f3e5ab]">
+          <article
+            key={item.number}
+            className="group grid gap-5 border-b border-[#C6A66B]/22 py-8 transition-colors hover:border-[#C6A66B]/65 md:grid-cols-[90px_1fr_1fr_190px] md:items-center"
+          >
+            <span className="font-mono text-xs text-[#C6A66B]">{item.number}</span>
+            <h3
+              className="text-2xl font-normal tracking-tight sm:text-3xl text-[#EDEAE2]"
+              style={{ fontFamily: 'var(--font-heading)' }}
+            >
+              {item.title}
+            </h3>
+            <p className="max-w-md text-sm leading-6 text-[#EDEAE2]/78 font-light">
+              {item.description}
+            </p>
+            <a
+              href={item.href}
+              className="inline-flex items-center gap-2 text-[11px] font-mono font-semibold uppercase tracking-[0.16em] text-[#C6A66B] transition-colors hover:text-[#EDEAE2] md:justify-self-end"
+            >
               {item.action}
               <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </a>
@@ -58,8 +78,13 @@ export const ExperienceSection: React.FC = React.memo(() => (
       </div>
 
       <div className="mt-12 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-lg text-neutral-300" style={{ fontFamily: 'var(--font-serif)' }}>Applications and conference information</p>
-        <a href="#register" className="inline-flex w-fit items-center gap-3 border border-[#c5a059] px-5 py-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#d6b96b] transition-colors hover:bg-[#c5a059] hover:text-black">
+        <p className="text-lg text-[#EDEAE2]/90" style={{ fontFamily: 'var(--font-serif)' }}>
+          Applications and conference information
+        </p>
+        <a
+          href="#register"
+          className="inline-flex w-fit items-center gap-3 border border-[#C6A66B] bg-[#0B2A33]/70 px-6 py-3 text-[11px] font-mono font-semibold uppercase tracking-[0.18em] text-[#EDEAE2] transition-colors hover:bg-[#C6A66B] hover:text-[#082027]"
+        >
           Registration details <ArrowUpRight className="h-4 w-4" />
         </a>
       </div>

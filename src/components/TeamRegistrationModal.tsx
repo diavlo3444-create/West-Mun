@@ -695,13 +695,13 @@ export const TeamRegistrationModal: React.FC<TeamRegistrationModalProps> = ({
   };
 
   const inputCls =
-    'w-full bg-[#121217] border border-neutral-800 focus:border-[#d4af37] rounded-sm py-2.5 px-3.5 text-xs text-white placeholder-neutral-500 focus:outline-none transition-colors';
+    'w-full bg-[#082027] border border-[#C6A66B]/25 focus:border-[#C6A66B] rounded-sm py-2.5 px-3.5 text-xs text-[#EDEAE2] placeholder-[#75A9A1]/50 focus:outline-none transition-colors';
   const labelCls =
-    'block text-[11px] uppercase tracking-wider text-neutral-300 mb-1.5 font-medium';
+    'block text-[11px] uppercase tracking-wider text-[#EDEAE2]/85 mb-1.5 font-medium';
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-5 md:p-6 bg-black/85 backdrop-blur-md overflow-hidden animate-in fade-in duration-200"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-5 md:p-6 bg-[#071A20]/88 backdrop-blur-md overflow-hidden animate-in fade-in duration-200"
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-application-title"
@@ -710,19 +710,19 @@ export const TeamRegistrationModal: React.FC<TeamRegistrationModalProps> = ({
       }}
     >
       <div
-        className="relative w-full max-w-3xl my-auto bg-[#0a0a0d] border border-[#d4af37]/40 rounded-sm shadow-[0_0_50px_rgba(0,0,0,0.9)] max-h-[92vh] flex flex-col overflow-hidden text-neutral-200"
+        className="relative w-full max-w-3xl my-auto bg-[#0B2A33] border border-[#C6A66B]/40 rounded-sm shadow-[0_0_50px_rgba(7,26,32,0.9)] max-h-[92vh] flex flex-col overflow-hidden text-[#EDEAE2]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header Bar */}
-        <div className="shrink-0 px-6 py-4 border-b border-neutral-800/90 bg-[#0e0e13] flex items-center justify-between">
+        <div className="shrink-0 px-6 py-4 border-b border-[#C6A66B]/25 bg-[#123C46]/85 flex items-center justify-between">
           <div>
             <div className="flex items-center gap-2">
-              <span className="w-5 h-[1px] bg-[#d4af37]" />
-              <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#d4af37]">
+              <span className="w-5 h-px bg-[#C6A66B]" />
+              <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#C6A66B]">
                 WEST MUN 2027 · Staff Recruitment
               </span>
             </div>
-            <h3 id="modal-application-title" className="text-xl sm:text-2xl font-serif text-white mt-0.5">
+            <h3 id="modal-application-title" className="text-xl sm:text-2xl font-serif text-[#EDEAE2] mt-0.5">
               Conference Organizing Team
             </h3>
           </div>
@@ -732,7 +732,7 @@ export const TeamRegistrationModal: React.FC<TeamRegistrationModalProps> = ({
               <button
                 type="button"
                 onClick={clearDraft}
-                className="text-[10px] text-neutral-400 hover:text-amber-400 transition-colors uppercase tracking-wider"
+                className="text-[10px] text-[#75A9A1] hover:text-[#C6A66B] transition-colors uppercase tracking-wider cursor-pointer"
                 title="Discard saved draft and start fresh"
               >
                 Reset Draft
@@ -742,7 +742,7 @@ export const TeamRegistrationModal: React.FC<TeamRegistrationModalProps> = ({
               type="button"
               onClick={onClose}
               disabled={busy}
-              className="p-1.5 text-neutral-400 hover:text-white hover:bg-white/5 rounded transition-colors cursor-pointer"
+              className="p-1.5 text-[#75A9A1] hover:text-[#EDEAE2] hover:bg-[#0B2A33] rounded transition-colors cursor-pointer"
               aria-label="Close application modal"
             >
               <X className="w-5 h-5" />
@@ -752,7 +752,7 @@ export const TeamRegistrationModal: React.FC<TeamRegistrationModalProps> = ({
 
         {/* Progress Tracker / Stepper (Shown when not done) */}
         {!done && (
-          <div className="shrink-0 bg-[#121217] border-b border-neutral-800/80 px-6 py-3">
+          <div className="shrink-0 bg-[#092229] border-b border-[#C6A66B]/20 px-6 py-3">
             {/* Stepper items */}
             <div className="grid grid-cols-4 gap-2 text-center mb-2">
               {[
@@ -804,9 +804,9 @@ export const TeamRegistrationModal: React.FC<TeamRegistrationModalProps> = ({
             </div>
 
             {/* Visual Gold Progress Bar */}
-            <div className="w-full bg-neutral-800 h-1 rounded-full overflow-hidden">
+            <div className="w-full bg-[#123C46] h-1 rounded-full overflow-hidden">
               <div
-                className="bg-gradient-to-r from-[#e5c158] via-[#d4af37] to-[#aa8232] h-full transition-all duration-300 ease-out"
+                className="bg-gradient-to-r from-[#75A9A1] via-[#C6A66B] to-[#E0C99B] h-full transition-all duration-300 ease-out"
                 style={{ width: `${(currentStep / 4) * 100}%` }}
               />
             </div>
@@ -854,9 +854,9 @@ export const TeamRegistrationModal: React.FC<TeamRegistrationModalProps> = ({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-8 py-3 text-xs font-semibold uppercase tracking-widest text-black bg-gradient-to-r from-[#e5c158] via-[#d4af37] to-[#aa8232] rounded-sm hover:brightness-110 transition-all cursor-pointer shadow-lg"
+                  className="px-8 py-3 text-xs font-mono font-semibold uppercase tracking-widest text-[#082027] bg-[#C6A66B] hover:bg-[#D3B67E] rounded-sm transition-all cursor-pointer shadow-lg"
                 >
-                  Done & Return to Conference
+                  Done &amp; Return to Conference
                 </button>
               </div>
             </div>
@@ -1918,14 +1918,14 @@ export const TeamRegistrationModal: React.FC<TeamRegistrationModalProps> = ({
 
         {/* Modal Footer Controls (Sticky at bottom) */}
         {!done && (
-          <div className="shrink-0 px-6 py-4 border-t border-neutral-800/90 bg-[#0e0e13] flex items-center justify-between gap-3">
+          <div className="shrink-0 px-6 py-4 border-t border-[#C6A66B]/25 bg-[#123C46]/85 flex items-center justify-between gap-3">
             <div>
               {currentStep > 1 ? (
                 <button
                   type="button"
                   onClick={prevStep}
                   disabled={busy}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-neutral-300 hover:text-white bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 rounded-sm transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-[#EDEAE2] bg-[#0B2A33] hover:bg-[#092229] border border-[#C6A66B]/30 rounded-sm transition-colors cursor-pointer"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   <span>Previous</span>
@@ -1935,7 +1935,7 @@ export const TeamRegistrationModal: React.FC<TeamRegistrationModalProps> = ({
                   type="button"
                   onClick={onClose}
                   disabled={busy}
-                  className="px-4 py-2 text-xs text-neutral-400 hover:text-white transition-colors cursor-pointer"
+                  className="px-4 py-2 text-xs text-[#75A9A1] hover:text-[#EDEAE2] transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -1948,7 +1948,7 @@ export const TeamRegistrationModal: React.FC<TeamRegistrationModalProps> = ({
                   type="button"
                   onClick={nextStep}
                   disabled={!currentlyOpen || busy}
-                  className="inline-flex items-center gap-2 px-6 py-2.5 text-xs font-semibold uppercase tracking-widest text-black bg-gradient-to-r from-[#e5c158] via-[#d4af37] to-[#aa8232] rounded-sm hover:brightness-110 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-all shadow-[0_2px_12px_rgba(212,175,55,0.2)]"
+                  className="inline-flex items-center gap-2 px-6 py-2.5 text-xs font-mono font-semibold uppercase tracking-widest text-[#082027] bg-[#C6A66B] hover:bg-[#D3B67E] rounded-sm active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-all shadow-[0_2px_12px_rgba(198,166,107,0.2)]"
                 >
                   <span>Continue</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -1958,7 +1958,7 @@ export const TeamRegistrationModal: React.FC<TeamRegistrationModalProps> = ({
                   type="button"
                   onClick={submitApplication}
                   disabled={!currentlyOpen || busy || extraPhotoBusy || (team === 'security' && !securityValidation.valid)}
-                  className="inline-flex items-center gap-2 px-7 py-2.5 text-xs font-semibold uppercase tracking-widest text-black bg-gradient-to-r from-[#e5c158] via-[#d4af37] to-[#aa8232] rounded-sm hover:brightness-110 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-all shadow-[0_2px_15px_rgba(212,175,55,0.3)]"
+                  className="inline-flex items-center gap-2 px-7 py-2.5 text-xs font-mono font-semibold uppercase tracking-widest text-[#082027] bg-[#C6A66B] hover:bg-[#D3B67E] rounded-sm active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-all shadow-[0_2px_15px_rgba(198,166,107,0.3)]"
                   title={
                     team === 'security' && !securityValidation.valid
                       ? 'Please satisfy all 4 security question word counts'

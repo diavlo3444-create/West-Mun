@@ -15,7 +15,7 @@ export const ContactSection: React.FC = React.memo(() => {
     email: '',
     subject: '',
     message: '',
-    website: '', // honeypot: real people never see or fill this
+    website: '',
   });
   const [consent, setConsent] = useState(false);
   const instagramUrl = safeUrl(settings.instagram_url);
@@ -78,7 +78,7 @@ export const ContactSection: React.FC = React.memo(() => {
 
     try {
       if (formData.website) {
-        setSent(true); // bot: pretend success, send nothing
+        setSent(true);
         return;
       }
       if (!supabase) {
@@ -109,144 +109,137 @@ export const ContactSection: React.FC = React.memo(() => {
     }
   };
 
+  const fieldCls =
+    'w-full bg-[#082027] border border-[#C6A66B]/25 focus:border-[#C6A66B] rounded-sm py-2.5 px-3 text-xs text-[#EDEAE2] placeholder-[#75A9A1]/50 focus:outline-none transition-colors';
+
   return (
-    <section id="contact" ref={ref} className="section-content-visibility relative z-20 py-24 sm:py-32 bg-[#070707] text-white border-t border-neutral-900">
+    <section id="contact" ref={ref} className="section-content-visibility relative z-20 py-24 sm:py-32 bg-[#092229]/75 text-[#EDEAE2] border-t border-[#C6A66B]/18">
       <div className="max-w-7xl mx-auto px-5 sm:px-8 md:px-12">
-        {/* Section Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
-          transition={{ duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
+          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
           className="max-w-3xl mb-16"
         >
-          <div className="flex items-center gap-2 mb-3">
-            <span className="w-8 h-[1px] bg-[#d4af37]" />
-            <span className="text-xs uppercase tracking-widest text-[#d4af37] font-semibold">
+          <div className="flex items-center gap-3 mb-3">
+            <span className="w-8 h-px bg-[#C6A66B]/75" />
+            <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#C6A66B] font-semibold">
               Secretariat Inquiries
             </span>
           </div>
           <h2
-            className="text-3xl sm:text-5xl font-serif font-normal text-white tracking-tight leading-tight mb-6"
+            className="text-3xl sm:text-5xl font-serif font-normal text-[#EDEAE2] tracking-tight leading-tight mb-6"
             style={{ fontFamily: 'var(--font-heading)' }}
           >
             Contact <span className="gold-gradient-text">WEST MUN</span>
           </h2>
-          <p className="text-neutral-300 text-base sm:text-lg leading-relaxed font-light">
+          <p className="text-[#EDEAE2]/85 text-base sm:text-lg leading-relaxed font-light">
             {settings.contact_intro}
           </p>
         </motion.div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-          {/* Official Contact Channels */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
-            transition={{ duration: 0.6, delay: 0.15, ease: [0.25, 0.1, 0.25, 1] }}
+            transition={{ duration: 0.6, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-5 space-y-6"
           >
-            <div className="p-6 bg-[#0c0c0e] border border-neutral-800 rounded-sm">
-              <h3 className="text-lg font-serif text-white mb-4">Official Channels</h3>
-              <p className="text-xs text-neutral-400 mb-6 font-light leading-relaxed">
+            <div className="p-6 bg-[#0B2A33]/82 border border-[#C6A66B]/25 rounded-sm">
+              <h3 className="text-lg font-serif text-[#EDEAE2] mb-4" style={{ fontFamily: 'var(--font-heading)' }}>
+                Official Channels
+              </h3>
+              <p className="text-xs text-[#EDEAE2]/75 mb-6 font-light leading-relaxed">
                 {contactEmail ? 'Reach the organizing team through any of the channels below.' : 'Official email addresses and social handles will be activated concurrently with the launch of the delegate handbook.'}
               </p>
 
               <div className="space-y-4 text-xs">
-                {/* Email */}
-                <motion.div
-                  whileHover={{ x: 3, transition: { duration: 0.2 } }}
-                  className="flex items-start gap-3 p-3.5 bg-[#121215] border border-neutral-800/80 rounded-sm"
-                >
-                  <Mail className="w-4 h-4 text-[#d4af37] shrink-0 mt-0.5" />
+                <div className="flex items-start gap-3 p-3.5 bg-[#123C46]/70 border border-[#C6A66B]/20 rounded-sm">
+                  <Mail className="w-4 h-4 text-[#C6A66B] shrink-0 mt-0.5" />
                   <div>
-                    <span className="text-neutral-400 block font-medium">Official Secretariat Email</span>
+                    <span className="text-[#75A9A1] block font-medium">Official Secretariat Email</span>
                     {contactEmail ? (
-                      <a href={`mailto:${contactEmail}`} className="font-mono text-[#d4af37] font-semibold hover:text-[#f3e5ab] break-all">
+                      <a href={`mailto:${contactEmail}`} className="font-mono text-[#C6A66B] font-semibold hover:text-[#EDEAE2] break-all">
                         {contactEmail}
                       </a>
                     ) : (
-                      <span className="font-mono text-[#d4af37] font-semibold">TBA</span>
+                      <span className="font-mono text-[#C6A66B] font-semibold">TBA</span>
                     )}
                   </div>
-                </motion.div>
+                </div>
 
-                {/* Instagram */}
                 {instagramUrl && (
-                <motion.a
-                  whileHover={{ x: 3, transition: { duration: 0.2 } }}
-                  whileTap={{ scale: 0.99 }}
-                  href={instagramUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Visit WEST MUN on Instagram"
-                  className="flex items-start gap-3 p-3.5 bg-[#121215] border border-neutral-800/80 hover:border-[#d4af37]/60 rounded-sm transition-all group"
-                >
-                  <Instagram className="w-4 h-4 text-[#d4af37] shrink-0 mt-0.5 group-hover:scale-110 transition-transform" />
-                  <div>
-                    <span className="text-neutral-400 block font-medium group-hover:text-white transition-colors">
-                      Official Instagram
-                    </span>
-                    <span className="font-mono text-[#d4af37] font-semibold text-xs">
-                      {orTba(settings.instagram_handle, 'Instagram')} ↗
-                    </span>
-                  </div>
-                </motion.a>
+                  <a
+                    href={instagramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Visit WEST MUN on Instagram"
+                    className="flex items-start gap-3 p-3.5 bg-[#123C46]/70 border border-[#C6A66B]/20 hover:border-[#C6A66B]/60 rounded-sm transition-all group"
+                  >
+                    <Instagram className="w-4 h-4 text-[#C6A66B] shrink-0 mt-0.5 group-hover:scale-110 transition-transform" />
+                    <div>
+                      <span className="text-[#75A9A1] block font-medium group-hover:text-[#EDEAE2] transition-colors">
+                        Official Instagram
+                      </span>
+                      <span className="font-mono text-[#C6A66B] font-semibold text-xs">
+                        {orTba(settings.instagram_handle, 'Instagram')} ↗
+                      </span>
+                    </div>
+                  </a>
                 )}
 
-                {/* Venue / Location */}
-                <motion.div
-                  whileHover={{ x: 3, transition: { duration: 0.2 } }}
-                  className="flex items-start gap-3 p-3.5 bg-[#121215] border border-neutral-800/80 rounded-sm"
-                >
-                  <MapPin className="w-4 h-4 text-[#d4af37] shrink-0 mt-0.5" />
+                <div className="flex items-start gap-3 p-3.5 bg-[#123C46]/70 border border-[#C6A66B]/20 rounded-sm">
+                  <MapPin className="w-4 h-4 text-[#C6A66B] shrink-0 mt-0.5" />
                   <div>
-                    <span className="text-neutral-400 block font-medium">Conference Venue & City</span>
-                    <span className="font-mono text-[#d4af37] font-semibold">{orTba(settings.conference_venue)}</span>
+                    <span className="text-[#75A9A1] block font-medium">Conference Venue &amp; City</span>
+                    <span className="font-mono text-[#C6A66B] font-semibold">{orTba(settings.conference_venue)}</span>
                   </div>
-                </motion.div>
+                </div>
               </div>
             </div>
           </motion.div>
 
-          {/* Interactive Inquiries Form */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
-            transition={{ duration: 0.6, delay: 0.25, ease: [0.25, 0.1, 0.25, 1] }}
+            transition={{ duration: 0.6, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-7"
           >
-            <div className="p-8 sm:p-10 bg-[#0e0e11] border border-neutral-800/90 rounded-sm">
-              <h3 className="text-xl font-serif text-white mb-2">Send a Diplomatic Inquiry</h3>
-              <p className="text-xs text-neutral-400 mb-6 font-light">
+            <div className="p-8 sm:p-10 bg-[#0B2A33]/82 border border-[#C6A66B]/25 rounded-sm">
+              <h3 className="text-xl font-serif text-[#EDEAE2] mb-2" style={{ fontFamily: 'var(--font-heading)' }}>
+                Send a Diplomatic Inquiry
+              </h3>
+              <p className="text-xs text-[#75A9A1] mb-6 font-light">
                 Submit an inquiry directly to the Secretariat queue. Our team reviews incoming messages periodically. We use your details only to reply (see our Privacy Policy).
               </p>
 
               {sent ? (
-                <div className="p-6 bg-[#121c14] border border-emerald-500/30 rounded-sm text-center animate-in fade-in duration-300">
-                  <CheckCircle2 className="w-10 h-10 text-emerald-400 mx-auto mb-3" />
-                  <h4 className="text-lg font-serif text-white mb-2">Inquiry Logged</h4>
-                  <p className="text-xs text-neutral-300 max-w-md mx-auto mb-4 leading-relaxed">
-                    Thank you, <span className="text-white font-semibold">{formData.name}</span>. Your inquiry regarding "{formData.subject}" has been queued. As official conference emails are currently TBA, inquiries will be addressed as secretariat communication channels activate.
+                <div className="p-6 bg-[#123C46]/70 border border-[#C6A66B]/40 rounded-sm text-center">
+                  <CheckCircle2 className="w-10 h-10 text-[#C6A66B] mx-auto mb-3" />
+                  <h4 className="text-lg font-serif text-[#EDEAE2] mb-2" style={{ fontFamily: 'var(--font-heading)' }}>
+                    Inquiry Logged
+                  </h4>
+                  <p className="text-xs text-[#EDEAE2]/80 max-w-md mx-auto mb-4 leading-relaxed font-light">
+                    Thank you, <span className="text-[#EDEAE2] font-semibold">{formData.name}</span>. Your inquiry regarding &ldquo;{formData.subject}&rdquo; has been queued.
                   </p>
-                  <motion.button
-                    whileHover={{ scale: 1.03 }}
-                    whileTap={{ scale: 0.97 }}
+                  <button
                     type="button"
                     onClick={() => {
                       setSent(false);
                       setFormData({ name: '', email: '', subject: '', message: '', website: '' });
                       setConsent(false);
                     }}
-                    className="px-4 py-2 text-xs font-semibold uppercase tracking-wider text-black bg-[#d4af37] rounded-sm hover:bg-[#e5c158] transition-colors cursor-pointer"
+                    className="px-4 py-2 text-xs font-mono font-semibold uppercase tracking-wider text-[#082027] bg-[#C6A66B] rounded-sm hover:bg-[#D3B67E] transition-colors cursor-pointer"
                   >
                     Send Another Message
-                  </motion.button>
+                  </button>
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label htmlFor="contact-name" className="block text-xs uppercase tracking-wider text-neutral-300 mb-1 font-medium">
-                        Your Name <span className="text-[#d4af37]">*</span>
+                      <label htmlFor="contact-name" className="block text-xs uppercase tracking-wider text-[#EDEAE2]/85 mb-1 font-medium">
+                        Your Name <span className="text-[#C6A66B]">*</span>
                       </label>
                       <input
                         id="contact-name"
@@ -254,14 +247,14 @@ export const ContactSection: React.FC = React.memo(() => {
                         value={formData.name}
                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                         placeholder="Delegate / Advisor Name"
-                        className="w-full bg-[#141418] border border-neutral-800 focus:border-[#d4af37] rounded-sm py-2 px-3 text-xs text-white placeholder-neutral-600 focus:outline-none transition-colors"
+                        className={fieldCls}
                       />
-                      {errors.name && <p className="text-[11px] text-red-400 mt-1">{errors.name}</p>}
+                      {errors.name && <p className="text-[11px] text-rose-300 mt-1">{errors.name}</p>}
                     </div>
 
                     <div>
-                      <label htmlFor="contact-email" className="block text-xs uppercase tracking-wider text-neutral-300 mb-1 font-medium">
-                        Your Email <span className="text-[#d4af37]">*</span>
+                      <label htmlFor="contact-email" className="block text-xs uppercase tracking-wider text-[#EDEAE2]/85 mb-1 font-medium">
+                        Your Email <span className="text-[#C6A66B]">*</span>
                       </label>
                       <input
                         id="contact-email"
@@ -269,15 +262,15 @@ export const ContactSection: React.FC = React.memo(() => {
                         value={formData.email}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                         placeholder="advisor@school.org"
-                        className="w-full bg-[#141418] border border-neutral-800 focus:border-[#d4af37] rounded-sm py-2 px-3 text-xs text-white placeholder-neutral-600 focus:outline-none transition-colors"
+                        className={fieldCls}
                       />
-                      {errors.email && <p className="text-[11px] text-red-400 mt-1">{errors.email}</p>}
+                      {errors.email && <p className="text-[11px] text-rose-300 mt-1">{errors.email}</p>}
                     </div>
                   </div>
 
                   <div>
-                    <label htmlFor="contact-subject" className="block text-xs uppercase tracking-wider text-neutral-300 mb-1 font-medium">
-                      Subject Matter <span className="text-[#d4af37]">*</span>
+                    <label htmlFor="contact-subject" className="block text-xs uppercase tracking-wider text-[#EDEAE2]/85 mb-1 font-medium">
+                      Subject Matter <span className="text-[#C6A66B]">*</span>
                     </label>
                     <input
                       id="contact-subject"
@@ -285,14 +278,14 @@ export const ContactSection: React.FC = React.memo(() => {
                       value={formData.subject}
                       onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
                       placeholder="e.g. Delegation Quota / Committee Allocation Inquiry"
-                      className="w-full bg-[#141418] border border-neutral-800 focus:border-[#d4af37] rounded-sm py-2 px-3 text-xs text-white placeholder-neutral-600 focus:outline-none transition-colors"
+                      className={fieldCls}
                     />
-                    {errors.subject && <p className="text-[11px] text-red-400 mt-1">{errors.subject}</p>}
+                    {errors.subject && <p className="text-[11px] text-rose-300 mt-1">{errors.subject}</p>}
                   </div>
 
                   <div>
-                    <label htmlFor="contact-message" className="block text-xs uppercase tracking-wider text-neutral-300 mb-1 font-medium">
-                      Message <span className="text-[#d4af37]">*</span>
+                    <label htmlFor="contact-message" className="block text-xs uppercase tracking-wider text-[#EDEAE2]/85 mb-1 font-medium">
+                      Message <span className="text-[#C6A66B]">*</span>
                     </label>
                     <textarea
                       id="contact-message"
@@ -300,12 +293,11 @@ export const ContactSection: React.FC = React.memo(() => {
                       value={formData.message}
                       onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                       placeholder="Please specify your institution, anticipated delegation size, or substantive question..."
-                      className="w-full bg-[#141418] border border-neutral-800 focus:border-[#d4af37] rounded-sm p-3 text-xs text-white placeholder-neutral-600 focus:outline-none transition-colors resize-none"
+                      className={`${fieldCls} resize-none`}
                     />
-                    {errors.message && <p className="text-[11px] text-red-400 mt-1">{errors.message}</p>}
+                    {errors.message && <p className="text-[11px] text-rose-300 mt-1">{errors.message}</p>}
                   </div>
 
-                  {/* honeypot */}
                   <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', top: 'auto', width: 1, height: 1, overflow: 'hidden' }}>
                     <label>Website <input tabIndex={-1} autoComplete="off" value={formData.website} onChange={(e) => setFormData({ ...formData, website: e.target.value })} /></label>
                   </div>
@@ -313,26 +305,24 @@ export const ContactSection: React.FC = React.memo(() => {
                   <ConsentCheck id="contact-consent" checked={consent} onChange={setConsent} error={errors.consent} />
 
                   {submitError && (
-                    <div className="p-3 bg-red-950/40 border border-red-500/40 rounded-sm flex items-start gap-2.5 text-xs text-red-300">
-                      <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+                    <div className="p-3 bg-rose-950/50 border border-rose-500/40 rounded-sm flex items-start gap-2.5 text-xs text-rose-200">
+                      <AlertCircle className="w-4 h-4 text-rose-300 shrink-0 mt-0.5" />
                       <div>
-                        <span className="font-semibold block text-red-200">Transmission Error</span>
+                        <span className="font-semibold block text-rose-100">Transmission Error</span>
                         <span>{submitError}</span>
                       </div>
                     </div>
                   )}
 
                   <div className="pt-2">
-                    <motion.button
-                      whileHover={{ scale: 1.015 }}
-                      whileTap={{ scale: 0.985 }}
+                    <button
                       type="submit"
                       disabled={isSubmitting}
-                      className="w-full inline-flex items-center justify-center gap-2 py-3 px-6 text-xs uppercase tracking-widest font-semibold text-black bg-gradient-to-r from-[#e5c158] via-[#d4af37] to-[#aa8232] rounded-sm hover:brightness-110 active:scale-98 transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed shadow-[0_2px_12px_rgba(212,175,55,0.2)]"
+                      className="w-full inline-flex items-center justify-center gap-2 py-3 px-6 text-xs font-mono uppercase tracking-[0.18em] font-semibold text-[#082027] bg-[#C6A66B] hover:bg-[#D3B67E] rounded-sm transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                     >
                       {isSubmitting ? (
                         <>
-                          <Loader2 className="w-3.5 h-3.5 animate-spin text-black" />
+                          <Loader2 className="w-3.5 h-3.5 animate-spin text-[#082027]" />
                           <span>Securing Transmission...</span>
                         </>
                       ) : (
@@ -341,7 +331,7 @@ export const ContactSection: React.FC = React.memo(() => {
                           <span>Transmit Message</span>
                         </>
                       )}
-                    </motion.button>
+                    </button>
                   </div>
                 </form>
               )}

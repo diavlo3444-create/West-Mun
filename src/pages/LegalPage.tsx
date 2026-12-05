@@ -61,9 +61,9 @@ function renderBody(lines: string[]) {
   const flush = (key: string) => {
     if (bullets.length) {
       out.push(
-        <ul key={key} className="list-disc pl-6 space-y-2 text-neutral-300">
+        <ul key={key} className="list-disc pl-6 space-y-2 text-[#EDEAE2]/85">
           {bullets.map((b, i) => (
-            <li key={i} className="leading-relaxed">{b}</li>
+            <li key={i} className="leading-relaxed font-light">{b}</li>
           ))}
         </ul>,
       );
@@ -76,7 +76,7 @@ function renderBody(lines: string[]) {
     } else {
       flush(`ul-${i}`);
       out.push(
-        <p key={i} className="text-neutral-300 leading-relaxed font-light">
+        <p key={i} className="text-[#EDEAE2]/85 leading-relaxed font-light">
           {line}
         </p>,
       );
@@ -90,7 +90,6 @@ export const LegalPage: React.FC<{ kind: LegalKind }> = ({ kind }) => {
   const settings = useSettings();
   const currentMeta = META[kind] || META.terms;
 
-  // Check admin overrides if available, otherwise use defaults
   let sections: LegalSection[];
   if (kind === 'terms' && settings.terms_override?.trim()) {
     sections = parseOverride(settings.terms_override);
@@ -133,46 +132,46 @@ export const LegalPage: React.FC<{ kind: LegalKind }> = ({ kind }) => {
   const Icon = currentMeta.icon;
 
   return (
-    <div className="min-h-screen bg-[#070707] text-[#f5f5f5] selection:bg-[#d4af37]/30 selection:text-white">
+    <div className="min-h-screen bg-[#092229] text-[#EDEAE2] selection:bg-[#C6A66B]/30 selection:text-[#EDEAE2]">
       {/* Top Header */}
-      <header className="sticky top-0 z-40 border-b border-neutral-900 bg-[#080808]/90 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-[#C6A66B]/25 bg-[#123C46]/92 backdrop-blur-md">
         <div className="max-w-4xl mx-auto px-5 sm:px-8 py-4 flex items-center justify-between">
-          <a href="/" className="flex items-center gap-3 text-white no-underline group">
+          <a href="/" className="flex items-center gap-3 text-[#EDEAE2] no-underline group">
             <img
               src="/westmun-logo.jpg"
               alt="WEST MUN logo"
-              className="w-9 h-9 rounded-full border border-[#d4af37]/50 object-contain bg-[#141414] transition-transform duration-300 group-hover:scale-105"
+              className="w-9 h-9 rounded-full border border-[#C6A66B]/60 object-contain bg-[#092229] transition-transform duration-300 group-hover:scale-105"
             />
             <div className="flex flex-col">
               <span className="font-bold tracking-wider text-base sm:text-lg leading-tight" style={{ fontFamily: 'var(--font-heading)' }}>
-                WEST <span className="text-[#d4af37]">MUN</span>
+                WEST <span className="text-[#C6A66B]">MUN</span>
               </span>
-              <span className="text-[9px] tracking-widest uppercase text-neutral-400 font-sans">
+              <span className="text-[9px] tracking-[0.2em] uppercase text-[#75A9A1] font-mono">
                 Riyadh, Saudi Arabia
               </span>
             </div>
           </a>
           <a
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs text-neutral-400 hover:text-[#d4af37] transition-colors py-1.5 px-3 rounded-full border border-neutral-800 hover:border-[#d4af37]/40 bg-neutral-900/50"
+            className="inline-flex items-center gap-1.5 text-xs font-mono text-[#EDEAE2]/85 hover:text-[#C6A66B] transition-colors py-1.5 px-3.5 rounded-sm border border-[#C6A66B]/30 hover:border-[#C6A66B] bg-[#0B2A33]/70"
           >
             <ArrowLeft className="w-3.5 h-3.5" /> Back to website
           </a>
         </div>
 
         {/* Tab Navigation */}
-        <div className="border-t border-neutral-900/70 bg-[#060607]">
-          <div className="max-w-4xl mx-auto px-5 sm:px-8 overflow-x-auto scrollbar-none flex gap-1 sm:gap-2 py-2">
+        <div className="border-t border-[#C6A66B]/20 bg-[#0B2A33]/90">
+          <div className="max-w-4xl mx-auto px-5 sm:px-8 overflow-x-auto scrollbar-none flex gap-2 py-2.5">
             {NAV_ITEMS.map((item) => {
               const active = item.kind === kind;
               return (
                 <a
                   key={item.kind}
                   href={item.href}
-                  className={`shrink-0 px-3.5 py-1.5 text-xs font-mono tracking-wider transition-all rounded-md ${
+                  className={`shrink-0 px-3.5 py-1.5 text-xs font-mono tracking-wider transition-all rounded-sm ${
                     active
-                      ? 'bg-[#d4af37]/15 text-[#f3e5ab] border border-[#d4af37]/40 font-semibold shadow-[0_0_12px_rgba(212,175,55,0.15)]'
-                      : 'text-neutral-400 hover:text-white hover:bg-neutral-900/60 border border-transparent'
+                      ? 'bg-[#C6A66B] text-[#082027] font-semibold'
+                      : 'text-[#EDEAE2]/75 hover:text-[#EDEAE2] hover:bg-[#123C46]/70 border border-transparent'
                   }`}
                 >
                   {item.label}
@@ -186,34 +185,34 @@ export const LegalPage: React.FC<{ kind: LegalKind }> = ({ kind }) => {
       {/* Main Content Area */}
       <main className="max-w-4xl mx-auto px-5 sm:px-8 py-10 sm:py-16">
         {/* UN Affiliation Disclaimer Callout Banner */}
-        <div className="mb-10 p-4 sm:p-5 rounded-lg border border-[#d4af37]/30 bg-[#0e0e11] flex items-start gap-3.5 shadow-sm">
-          <ShieldAlert className="w-5 h-5 text-[#d4af37] shrink-0 mt-0.5" />
-          <div className="text-xs text-neutral-300 leading-relaxed space-y-1">
-            <p className="font-semibold text-white tracking-wide">
+        <div className="mb-10 p-5 rounded-sm border border-[#C6A66B]/30 bg-[#0B2A33]/80 flex items-start gap-3.5 shadow-sm">
+          <ShieldAlert className="w-5 h-5 text-[#C6A66B] shrink-0 mt-0.5" />
+          <div className="text-xs text-[#EDEAE2]/85 leading-relaxed space-y-1">
+            <p className="font-semibold text-[#EDEAE2] tracking-wide">
               Official United Nations Affiliation Disclaimer
             </p>
-            <p className="text-neutral-400 font-light">
+            <p className="text-[#EDEAE2]/75 font-light">
               WEST MUN (Western Model United Nations) is an independent, student-organized academic simulation conducted in Riyadh, Kingdom of Saudi Arabia. WEST MUN is not affiliated with, authorized, maintained, sponsored, or endorsed by the United Nations or any of its specialized agencies. All names, emblems, and procedural models are used strictly for diplomatic simulation and educational leadership training.
             </p>
           </div>
         </div>
 
         {/* Page Title & Header */}
-        <div className="mb-10 pb-6 border-b border-neutral-900">
-          <div className="flex items-center gap-2.5 text-xs font-mono text-[#d4af37] uppercase tracking-widest mb-3">
+        <div className="mb-10 pb-6 border-b border-[#C6A66B]/20">
+          <div className="flex items-center gap-2.5 text-xs font-mono text-[#C6A66B] uppercase tracking-widest mb-3">
             <Icon className="w-4 h-4" />
             <span>Official Conference Policy</span>
           </div>
           <h1
-            className="text-3xl sm:text-5xl font-normal tracking-tight mb-3 text-white"
+            className="text-3xl sm:text-5xl font-normal tracking-tight mb-3 text-[#EDEAE2]"
             style={{ fontFamily: 'var(--font-heading)' }}
           >
             {currentMeta.title}
           </h1>
-          <p className="text-sm sm:text-base text-neutral-400 font-light max-w-2xl">
+          <p className="text-sm sm:text-base text-[#75A9A1] font-light max-w-2xl">
             {currentMeta.subtitle}
           </p>
-          <div className="mt-4 flex flex-wrap items-center gap-4 text-xs font-mono text-neutral-500">
+          <div className="mt-4 flex flex-wrap items-center gap-4 text-xs font-mono text-[#75A9A1]">
             <span>Jurisdiction: Kingdom of Saudi Arabia</span>
             <span>•</span>
             <span>Version: {settings.legal_version || '2027.1 (Riyadh Edition)'}</span>
@@ -226,7 +225,7 @@ export const LegalPage: React.FC<{ kind: LegalKind }> = ({ kind }) => {
             <section key={i} className="space-y-3.5 scroll-mt-24">
               {sec.heading && (
                 <h2
-                  className="text-lg sm:text-xl font-serif text-[#d4af37] tracking-wide border-b border-[#d4af37]/10 pb-2"
+                  className="text-lg sm:text-xl font-serif text-[#C6A66B] tracking-wide border-b border-[#C6A66B]/20 pb-2"
                   style={{ fontFamily: 'var(--font-heading)' }}
                 >
                   {sec.heading}
@@ -238,19 +237,19 @@ export const LegalPage: React.FC<{ kind: LegalKind }> = ({ kind }) => {
         </div>
 
         {/* Bottom Navigation */}
-        <nav className="mt-16 pt-8 border-t border-neutral-900 text-xs text-neutral-400 flex flex-wrap items-center justify-between gap-4">
+        <nav className="mt-16 pt-8 border-t border-[#C6A66B]/20 text-xs text-[#75A9A1] flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap gap-4 sm:gap-6">
             {NAV_ITEMS.map((item) => (
               <a
                 key={item.kind}
                 href={item.href}
-                className={item.kind === kind ? 'text-[#d4af37] font-semibold' : 'hover:text-[#d4af37]'}
+                className={item.kind === kind ? 'text-[#C6A66B] font-semibold' : 'hover:text-[#C6A66B]'}
               >
                 {item.label}
               </a>
             ))}
           </div>
-          <a href="/" className="hover:text-[#d4af37] font-mono text-neutral-500">
+          <a href="/" className="hover:text-[#C6A66B] font-mono text-[#75A9A1]">
             ← Return to Homepage
           </a>
         </nav>

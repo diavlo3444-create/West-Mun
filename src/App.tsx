@@ -3,7 +3,7 @@ import { OpeningIntro } from './components/OpeningIntro';
 import { PublicMotionLayer } from './components/PublicMotionLayer';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
-import { DiplomaticGlobe } from './components/DiplomaticGlobe';
+import { DiplomaticGlobeStage } from './components/DiplomaticGlobeStage';
 import { ConferenceIntro } from './components/ConferenceIntro';
 import { ConferenceHighlights } from './components/ConferenceHighlights';
 import { AboutSection } from './components/AboutSection';
@@ -33,8 +33,6 @@ export default function App() {
   const { customSections } = useCmsContent();
   const [menuOpen, setMenuOpen] = useState(false);
 
-  // Intro animation playback state:
-  // Shows on first visit or when triggered by Replay Intro. Bypassed in preview mode.
   const [introFinished, setIntroFinished] = useState(() => {
     if (typeof window === 'undefined') return false;
     try {
@@ -48,7 +46,6 @@ export default function App() {
   const [introFlying, setIntroFlying] = useState(() => isPreviewContext());
   const [introKey, setIntroKey] = useState(1);
 
-  // Smooth scroll sync for Live Visual Editor preview
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const handleMessage = (e: MessageEvent) => {
@@ -56,7 +53,7 @@ export default function App() {
         const secId = String(e.data.sectionId).replace(/^section:/, '');
         const targetMap: Record<string, string> = {
           hero: 'hero',
-          intro: 'about',
+          intro: 'intro',
           highlights: 'highlights',
           about: 'about',
           committees: 'committees',
@@ -91,12 +88,10 @@ export default function App() {
   }, []);
 
   const handleReplayIntro = useCallback(() => {
-    // Scroll cleanly to the very top so camera, navbar, and hero coordinates align
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     document.documentElement.scrollTop = 0;
     document.body.scrollTop = 0;
 
-    // Reset intro states & cycle key to mount a completely fresh OpeningIntro instance
     try {
       sessionStorage.removeItem('westmun_intro_seen');
     } catch {}
@@ -107,8 +102,11 @@ export default function App() {
   }, []);
 
   return (
-    <div className="relative min-h-screen w-full bg-[#070707] text-[#f5f5f5]">
-      {/* Opening Intro Animation (Logo Centered -> Falling Gold Particles -> Flight to Navbar) */}
+    <div className="relative min-h-screen w-full bg-[#092229] text-[#EDEAE2]">
+      {/* Persistent Scroll-Choreographed 3D Earth Globe */}
+      <DiplomaticGlobeStage />
+
+      {/* Opening Intro Animation */}
       {!introFinished && (
         <OpeningIntro
           key={introKey}
@@ -125,52 +123,47 @@ export default function App() {
         navVisible={introFinished || introFlying}
       />
 
-      {/* B. Scroll-Controlled Cinematic Hero Section */}
+      {/* 01 / 07 · Africa · Home / Introduction */}
       <Hero />
-
-      {/* Interactive diplomatic globe: the global story begins in Riyadh. */}
-      <DiplomaticGlobe />
 
       {/* Announcements (hidden until the first one is published) */}
       <AnnouncementsSection />
 
-      {/* C. Conference Introduction */}
       <ConferenceIntro />
 
-      {/* D. Conference Highlights */}
-      <ConferenceHighlights />
-
-      {/* E. About WEST MUN */}
+      {/* 02 / 07 · Europe · About WEST MUN */}
       <AboutSection />
 
-      {/* F. Committees & Dossiers */}
-      <CommitteesSection />
+      {/* 03 / 07 · Asia · Conference Information (Highlights & Schedule) */}
+      <ConferenceHighlights />
 
-      {/* G. Conference Schedule Timeline */}
       <ScheduleSection />
 
-      {/* H. Secretariat & Organizing Team */}
+      {/* 04 / 07 · North America · Committees & Dossiers */}
+      <CommitteesSection />
+
+      {/* 05 / 07 · South America · Secretariat & Organizing Team */}
       <SecretariatSection />
+
+      {/* 06 / 07 · Oceania · Delegate Experience */}
+      <ExperienceSection />
 
       {/* Documents (hidden until the first one is added) */}
       <DocumentsSection />
 
-      {/* I. Registration Portal */}
+      {/* 07 / 07 · Africa · Registration Portal */}
       <RegistrationSection />
 
       {/* Sponsors (hidden until the first one is added) */}
       <SponsorsSection />
 
-      {/* Final cinematic section: the WEST MUN delegate experience */}
-      <ExperienceSection />
-
       {/* User-Defined Custom CMS Sections */}
       <CustomSectionsRenderer sections={customSections} />
 
-      {/* L. Conference Footer */}
+      {/* Conference Footer */}
       <Footer onReplayIntro={handleReplayIntro} />
 
-      {/* Public-page-only cinematic scroll reveals. Does not touch the hero video. */}
+      {/* Geographical Destination Progress Rail & Editorial Scroll Reveals */}
       <PublicMotionLayer />
     </div>
   );

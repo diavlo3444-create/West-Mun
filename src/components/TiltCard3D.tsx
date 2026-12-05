@@ -3,16 +3,16 @@ import React, { useRef, useState, useCallback, useMemo } from 'react';
 interface TiltCard3DProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode;
   className?: string;
-  maxTilt?: number; // max tilt degrees, default 10
-  scale?: number;   // hover lift scale, default 1.02
-  glare?: boolean;  // show subtle gold specular glare, default true
+  maxTilt?: number;
+  scale?: number;
+  glare?: boolean;
 }
 
 export const TiltCard3D: React.FC<TiltCard3DProps> = ({
   children,
   className = '',
-  maxTilt = 9.5,
-  scale = 1.02,
+  maxTilt = 8.5,
+  scale = 1.015,
   glare = true,
   style,
   ...rest
@@ -87,27 +87,25 @@ export const TiltCard3D: React.FC<TiltCard3DProps> = ({
           : 'transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease, border-color 0.4s ease',
         willChange: 'transform',
         boxShadow: transform.isHovered
-          ? '0 20px 40px -10px rgba(0, 0, 0, 0.75), 0 0 25px -4px rgba(212, 175, 55, 0.18)'
+          ? '0 22px 44px -12px rgba(7, 26, 32, 0.78), 0 0 28px -6px rgba(198, 166, 107, 0.18)'
           : undefined,
         ...style,
       }}
       {...rest}
     >
-      {/* Specular Glare Overlay */}
       {glare && !isCoarse && (
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-20 transition-opacity duration-300"
           style={{
             opacity: transform.isHovered ? 1 : 0,
-            background: `radial-gradient(circle 320px at ${glarePos.x}px ${glarePos.y}px, rgba(247, 231, 180, 0.16) 0%, rgba(212, 175, 55, 0.05) 45%, transparent 75%)`,
+            background: `radial-gradient(circle 320px at ${glarePos.x}px ${glarePos.y}px, rgba(237, 234, 226, 0.12) 0%, rgba(198, 166, 107, 0.06) 45%, transparent 75%)`,
             mixBlendMode: 'overlay',
             borderRadius: 'inherit',
           }}
         />
       )}
 
-      {/* Card Content */}
       {children}
     </div>
   );
