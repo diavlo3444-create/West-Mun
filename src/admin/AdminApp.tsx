@@ -23,6 +23,7 @@ import {
   QrCode,
   Crown,
   GraduationCap,
+  Mail,
 } from 'lucide-react';
 import type { Session } from '@supabase/supabase-js';
 import { supabase, supabaseConfigured } from '../lib/supabase';
@@ -40,6 +41,7 @@ import { AdminAccountsManager } from './AdminAccountsManager';
 import { HeadsManager } from './HeadsManager';
 import { ExecutiveBoardManager } from './ExecutiveBoardManager';
 import { WebsiteEditor } from './WebsiteEditor';
+import { EmailsManager } from './EmailsManager';
 import { CheckedInPeople } from '../components/CheckedInPeople';
 import { explainError, type Row } from './ui';
 import { DashboardShell, type NavGroup } from '../dashboard/DashboardShell';
@@ -58,6 +60,7 @@ export type NavigationPage =
   | 'admin-accounts'
   | 'super-admin'
   | 'website-editor'
+  | 'emails'
   | 'messages'
   | 'settings'
   | 'checked-in'
@@ -609,6 +612,7 @@ export default function AdminApp() {
     {
       label: 'Communications',
       items: [
+        { id: 'emails', label: 'Emails', icon: Mail },
         { id: 'messages', label: 'Inquiries', icon: Inbox },
         { id: 'settings', label: 'Settings', icon: Settings },
       ],
@@ -736,6 +740,14 @@ export default function AdminApp() {
         )}
 
         {page === 'checked-in' && <CheckedInPeople />}
+
+        {page === 'emails' && (
+          <EmailsManager
+            teamRegistrations={teamRegistrations}
+            isSuperAdmin={Boolean(isAdmin && isSuperAdmin)}
+            onRefreshRegistrations={loadData}
+          />
+        )}
 
         {page === 'messages' && <InquiriesManager />}
 
