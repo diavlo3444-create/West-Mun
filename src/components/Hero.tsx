@@ -331,14 +331,14 @@ export const Hero: React.FC<HeroProps> = memo(({ displayedText, isDoneTyping }) 
               style={{ opacity: 1, transform: 'translate3d(0,0,0)', visibility: 'visible' }}
             >
               <div className="flex items-center gap-3 mb-5">
-                <span className="h-[1px] w-10 bg-[#C6A66B]" />
-                <span className="text-[11px] font-mono uppercase tracking-[0.26em] text-[#C6A66B]">
+                <span className="h-[1px] w-10 bg-[#C6A66B] shadow-[0_0_8px_rgba(198,166,107,0.45)]" />
+                <span className="text-[11px] font-mono uppercase tracking-[0.26em] wm-glow-gold">
                   {stage1Eyebrow}
                 </span>
               </div>
 
               <h1
-                className="text-4xl sm:text-6xl md:text-7xl font-normal tracking-tight text-[#EDEAE2] mb-6 leading-[1.03]"
+                className="text-4xl sm:text-6xl md:text-7xl font-normal tracking-tight wm-site-gradient-text mb-6 leading-[1.03]"
                 style={{ fontFamily: 'var(--font-heading)' }}
               >
                 {stage1Title}
@@ -372,14 +372,14 @@ export const Hero: React.FC<HeroProps> = memo(({ displayedText, isDoneTyping }) 
               style={{ opacity: 0, transform: 'translate3d(0, 18px, 0)', visibility: 'hidden' }}
             >
               <div className="flex items-center gap-3 mb-4">
-                <Compass className="w-4 h-4 text-[#C6A66B]" />
-                <span className="text-[11px] font-mono uppercase tracking-[0.26em] text-[#C6A66B]">
+                <Compass className="w-4 h-4 text-[#C6A66B] drop-shadow-[0_0_8px_rgba(198,166,107,0.5)]" />
+                <span className="text-[11px] font-mono uppercase tracking-[0.26em] wm-glow-gold">
                   {stage2Badge}
                 </span>
               </div>
 
               <h2
-                className="text-3xl sm:text-5xl font-normal text-[#EDEAE2] mb-6 leading-[1.06]"
+                className="text-3xl sm:text-5xl font-normal wm-site-gradient-text mb-6 leading-[1.06]"
                 style={{ fontFamily: 'var(--font-heading)' }}
               >
                 {stage2Title}
@@ -409,14 +409,14 @@ export const Hero: React.FC<HeroProps> = memo(({ displayedText, isDoneTyping }) 
               style={{ opacity: 0, transform: 'translate3d(0, 18px, 0)', visibility: 'hidden' }}
             >
               <div className="flex items-center gap-3 mb-4">
-                <span className="h-[1px] w-10 bg-[#C6A66B]" />
-                <span className="text-[11px] font-mono uppercase tracking-[0.26em] text-[#C6A66B]">
+                <span className="h-[1px] w-10 bg-[#C6A66B] shadow-[0_0_8px_rgba(198,166,107,0.45)]" />
+                <span className="text-[11px] font-mono uppercase tracking-[0.26em] wm-glow-gold">
                   {stage3Eyebrow}
                 </span>
               </div>
 
               <h2
-                className="text-3xl sm:text-5xl font-normal text-[#EDEAE2] mb-5 leading-[1.06]"
+                className="text-3xl sm:text-5xl font-normal wm-site-gradient-text mb-5 leading-[1.06]"
                 style={{ fontFamily: 'var(--font-heading)' }}
               >
                 {stage3Title}

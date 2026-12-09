@@ -27,9 +27,9 @@ export const RegistrationSection: React.FC = React.memo(() => {
           className="max-w-3xl mb-16"
         >
           <div className="flex items-center gap-3 mb-4">
-            <span className="font-mono text-[10px] tracking-[0.24em] text-[#C6A66B]">07</span>
-            <span className="w-8 h-px bg-[#C6A66B]/70" />
-            <span className="text-[11px] uppercase tracking-[0.22em] text-[#75A9A1] font-mono">
+            <span className="font-mono text-[10px] tracking-[0.24em] wm-glow-gold">07</span>
+            <span className="w-8 h-px bg-[#C6A66B]/70 shadow-[0_0_8px_rgba(198,166,107,0.45)]" />
+            <span className="text-[11px] uppercase tracking-[0.22em] wm-glow-teal font-mono">
               Africa · Registration Portal
             </span>
           </div>

@@ -33,13 +33,13 @@ export const ExperienceSection: React.FC = React.memo(() => (
     <div className="mx-auto max-w-6xl px-5 sm:px-8 md:px-12">
       <div className="mb-16 grid gap-8 border-b border-[#C6A66B]/25 pb-10 md:grid-cols-[1.1fr_0.9fr] md:items-end">
         <div>
-          <p className="mb-5 flex items-center gap-3 text-[11px] font-mono uppercase tracking-[0.24em] text-[#75A9A1]">
-            <span className="font-mono text-[#C6A66B]">06</span>
-            <span className="h-px w-8 bg-[#C6A66B]/70" />
+          <p className="mb-5 flex items-center gap-3 text-[11px] font-mono uppercase tracking-[0.24em] wm-glow-teal">
+            <span className="font-mono wm-glow-gold">06</span>
+            <span className="h-px w-8 bg-[#C6A66B]/70 shadow-[0_0_8px_rgba(198,166,107,0.45)]" />
             Oceania · The WEST MUN experience
           </p>
           <h2
-            className="max-w-2xl text-4xl font-normal leading-[1.12] tracking-tight sm:text-6xl text-[#EDEAE2]"
+            className="max-w-2xl text-4xl font-normal leading-[1.12] tracking-tight sm:text-6xl wm-site-gradient-text"
             style={{ fontFamily: 'var(--font-heading)' }}
           >
             It doesn&apos;t end when the committee does.

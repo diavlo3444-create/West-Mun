@@ -96,10 +96,10 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
                 className="text-lg sm:text-xl font-bold tracking-wider leading-tight font-serif select-none whitespace-nowrap"
                 style={{ fontFamily: 'var(--font-heading)' }}
               >
-                <span className="text-[#EDEAE2]">{firstWord}</span>{' '}
-                <span className="text-[#C6A66B]">{restWords}</span>
+                <span className="wm-glow-ivory">{firstWord}</span>{' '}
+                <span className="gold-gradient-text shimmer-gold">{restWords}</span>
               </span>
-              <span className="text-[10px] tracking-[0.2em] uppercase text-[#75A9A1] font-sans hidden sm:block whitespace-nowrap">
+              <span className="text-[10px] tracking-[0.2em] uppercase wm-glow-teal font-sans hidden sm:block whitespace-nowrap">
                 {brandSubtitle}
               </span>
             </div>

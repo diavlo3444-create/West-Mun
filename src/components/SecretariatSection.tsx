@@ -125,9 +125,9 @@ export const SecretariatSection: React.FC = React.memo(() => {
         >
           <div>
             <div className="flex items-center gap-3 mb-4">
-              <span className="font-mono text-[10px] tracking-[0.24em] text-[#C6A66B]">05</span>
-              <span className="w-8 h-px bg-[#C6A66B]/70" />
-              <span className="text-[11px] uppercase tracking-[0.22em] text-[#75A9A1] font-mono">
+              <span className="font-mono text-[10px] tracking-[0.24em] wm-glow-gold">05</span>
+              <span className="w-8 h-px bg-[#C6A66B]/70 shadow-[0_0_8px_rgba(198,166,107,0.45)]" />
+              <span className="text-[11px] uppercase tracking-[0.22em] font-mono wm-glow-teal">
                 South America · Executive Leadership
               </span>
             </div>
@@ -146,21 +146,48 @@ export const SecretariatSection: React.FC = React.memo(() => {
           </p>
         </motion.div>
 
-        {/* Secretariat Profiles Grid — Consistent 4-Card Responsive Layout */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
-          {secretariat.map((member, index) => (
-            <motion.article
-              key={member.role + index}
-              initial={{ opacity: 0, y: 24 }}
-              animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
-              transition={{
-                duration: 0.55,
-                delay: index * 0.1,
-                ease: [0.16, 1, 0.3, 1],
-              }}
-              className="h-full"
-            >
-              <TiltCard3D
+        {/* Secretariat Profiles Grid — Adaptive responsive layout filling available cards with zero blank gaps */}
+        <div className="grid grid-cols-12 gap-6 items-stretch">
+          {secretariat.map((member, index) => {
+            const total = secretariat.length;
+            let spanClass = 'col-span-12';
+            if (total <= 1) {
+              spanClass = 'col-span-12 max-w-lg mx-auto w-full';
+            } else {
+              const smSpan =
+                total % 2 === 1 && index === total - 1 ? 'sm:col-span-12' : 'sm:col-span-6';
+              let lgSpan = 'lg:col-span-3';
+              if (total === 2) {
+                lgSpan = 'lg:col-span-6';
+              } else if (total % 4 === 0) {
+                lgSpan = 'lg:col-span-3';
+              } else if (total % 3 === 0) {
+                lgSpan = 'lg:col-span-4';
+              } else if (total % 4 === 1) {
+                if (index >= total - 2) lgSpan = 'lg:col-span-6';
+                else if (index >= total - 5) lgSpan = 'lg:col-span-4';
+                else lgSpan = 'lg:col-span-3';
+              } else if (total % 4 === 2) {
+                lgSpan = index >= total - 2 ? 'lg:col-span-6' : 'lg:col-span-3';
+              } else {
+                lgSpan = index >= total - 3 ? 'lg:col-span-4' : 'lg:col-span-3';
+              }
+              spanClass = `col-span-12 ${smSpan} ${lgSpan}`;
+            }
+
+            return (
+              <motion.article
+                key={member.role + index}
+                initial={{ opacity: 0, y: 24 }}
+                animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
+                transition={{
+                  duration: 0.55,
+                  delay: index * 0.1,
+                  ease: [0.16, 1, 0.3, 1],
+                }}
+                className={`${spanClass} h-full`}
+              >
+                <TiltCard3D
                 className={`group p-6 sm:p-7 bg-[#0B2A33]/82 backdrop-blur-md border rounded-sm transition-colors duration-300 flex flex-col items-center text-center relative overflow-hidden h-full ${
                   member.isConfirmed
                     ? 'border-[#C6A66B]/45 hover:border-[#C6A66B] shadow-[0_0_28px_rgba(198,166,107,0.08)]'
@@ -169,13 +196,13 @@ export const SecretariatSection: React.FC = React.memo(() => {
               >
                 {/* Top Department Label */}
                 <div className="h-5 flex items-center justify-center mb-4 tilt-depth-badge">
-                  <span className="text-[10px] sm:text-[11px] font-mono tracking-[0.2em] uppercase text-[#75A9A1]">
+                  <span className="text-[10px] sm:text-[11px] font-mono tracking-[0.2em] uppercase wm-glow-teal">
                     {member.department}
                   </span>
                 </div>
 
                 {/* Portrait (Preserves circular portrait aesthetic + exact fallback logic) */}
-                <div className="tilt-depth-avatar w-28 h-28 sm:w-32 sm:h-32 rounded-full mb-5 relative overflow-hidden flex items-center justify-center shrink-0 bg-gradient-to-b from-[#123C46] to-[#082027] border-2 border-[#C6A66B]/45 group-hover:border-[#C6A66B] transition-all shadow-xl">
+                <div className="tilt-depth-avatar w-28 h-28 sm:w-32 sm:h-32 rounded-full mb-5 relative overflow-hidden flex items-center justify-center shrink-0 bg-gradient-to-b from-[#123C46] to-[#082027] border-2 border-[#C6A66B]/55 group-hover:border-[#C6A66B] transition-all shadow-[0_0_24px_rgba(117,169,161,0.22)]">
                   <SecretariatAvatar
                     src={member.image}
                     fallbackSrc={member.fallbackImage}
@@ -188,7 +215,7 @@ export const SecretariatSection: React.FC = React.memo(() => {
                 {/* Role Title */}
                 <div className="tilt-depth-text min-h-[2.85rem] flex items-center justify-center mb-2">
                   <h3
-                    className="text-lg sm:text-xl font-serif text-[#EDEAE2] group-hover:text-[#E0C99B] transition-colors leading-snug"
+                    className="text-lg sm:text-xl font-serif wm-glow-ivory group-hover:text-[#E8CFA0] transition-colors leading-snug"
                     style={{ fontFamily: 'var(--font-heading)' }}
                   >
                     {member.role}
@@ -196,27 +223,27 @@ export const SecretariatSection: React.FC = React.memo(() => {
                 </div>
 
                 {/* Name Lockup (Hairline Architectural Tag) */}
-                <div className="tilt-depth-badge inline-flex items-center gap-1.5 px-3 py-1 bg-[#123C46]/70 border border-[#C6A66B]/30 rounded-sm mb-4 shrink-0">
-                  <Shield className="w-3 h-3 text-[#C6A66B]" />
-                  <span className="text-xs font-mono text-[#EDEAE2] font-semibold tracking-wider">
+                <div className="tilt-depth-badge inline-flex items-center gap-1.5 px-3 py-1 bg-[#123C46]/75 border border-[#C6A66B]/35 rounded-sm mb-4 shrink-0 shadow-[0_0_16px_rgba(198,166,107,0.12)]">
+                  <Shield className="w-3 h-3 text-[#C6A66B] drop-shadow-[0_0_6px_rgba(198,166,107,0.5)]" />
+                  <span className="text-xs font-mono font-semibold tracking-wider gold-gradient-text shimmer-gold">
                     {member.name}
                   </span>
                 </div>
 
                 {/* Bio */}
                 <div className="tilt-depth-text flex-1 flex items-start justify-center">
-                  <p className="text-[#EDEAE2]/80 text-xs sm:text-[13px] leading-relaxed font-light">
+                  <p className="text-[#EDEAE2]/88 text-xs sm:text-[13px] leading-relaxed font-light">
                     {member.bio}
                   </p>
                 </div>
 
                 {/* Card Footer */}
-                <div className="tilt-depth-text mt-6 pt-3.5 w-full border-t border-[#C6A66B]/20 flex items-center justify-between text-[10px] uppercase tracking-widest font-mono text-[#75A9A1]">
+                <div className="tilt-depth-text mt-6 pt-3.5 w-full border-t border-[#C6A66B]/20 flex items-center justify-between text-[10px] uppercase tracking-widest font-mono wm-glow-teal">
                   <span>Appointment {member.appointmentNumber}</span>
-                  <span className={`inline-flex items-center gap-1 ${member.isConfirmed ? 'text-[#C6A66B]' : 'text-[#EDEAE2]/65'}`}>
+                  <span className={`inline-flex items-center gap-1 ${member.isConfirmed ? 'wm-glow-gold' : 'text-[#EDEAE2]/65'}`}>
                     {member.isConfirmed ? (
                       <>
-                        <CheckCircle2 className="w-3 h-3 text-[#C6A66B]" />
+                        <CheckCircle2 className="w-3 h-3 text-[#C6A66B] drop-shadow-[0_0_6px_rgba(198,166,107,0.5)]" />
                         <span>Confirmed</span>
                       </>
                     ) : (
@@ -227,9 +254,10 @@ export const SecretariatSection: React.FC = React.memo(() => {
                     )}
                   </span>
                 </div>
-              </TiltCard3D>
-            </motion.article>
-          ))}
+                </TiltCard3D>
+              </motion.article>
+            );
+          })}
         </div>
       </div>
     </section>

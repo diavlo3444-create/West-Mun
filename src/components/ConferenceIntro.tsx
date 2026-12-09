@@ -42,14 +42,14 @@ export const ConferenceIntro: React.FC = React.memo(() => {
           className="max-w-2xl mb-16"
         >
           <div className="flex items-center gap-3 mb-4">
-            <span className="font-mono text-[10px] tracking-[0.24em] text-[#C6A66B]">01</span>
-            <span className="w-8 h-px bg-[#C6A66B]/70" />
-            <span className="text-[11px] uppercase tracking-[0.22em] text-[#75A9A1] font-mono">
+            <span className="font-mono text-[10px] tracking-[0.24em] wm-glow-gold">01</span>
+            <span className="w-8 h-px bg-[#C6A66B]/70 shadow-[0_0_8px_rgba(198,166,107,0.45)]" />
+            <span className="text-[11px] uppercase tracking-[0.22em] wm-glow-teal font-mono">
               {eyebrow}
             </span>
           </div>
           <h2
-            className="text-3xl sm:text-5xl font-serif font-normal text-[#EDEAE2] tracking-tight leading-[1.1] mb-6"
+            className="text-3xl sm:text-5xl font-serif font-normal wm-site-gradient-text tracking-tight leading-[1.1] mb-6"
             style={{ fontFamily: 'var(--font-heading)' }}
           >
             {title}
