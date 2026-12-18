@@ -385,7 +385,7 @@ export const Hero: React.FC<HeroProps> = memo(({ displayedText, isDoneTyping }) 
                 {stage2Title}
               </h2>
 
-              <div className="mb-7 py-5 px-6 bg-[#0B2A33]/85 backdrop-blur-md border-t border-b border-[#C6A66B]/35 w-full max-w-xl">
+              <div className="mb-7 py-5 px-6 bg-[#0B2A33]/94 border-t border-b border-[#C6A66B]/35 w-full max-w-xl">
                 <TypewriterDispatch
                   fallbackText={displayedText}
                   fallbackDone={isDoneTyping}

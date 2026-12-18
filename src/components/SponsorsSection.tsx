@@ -33,7 +33,7 @@ export const SponsorsSection: React.FC = React.memo(() => {
   return (
     <section
       id="sponsors"
-      className="relative z-20 py-20 sm:py-24 text-[#EDEAE2] border-t border-[#C6A66B]/18 bg-[#092229]/72 backdrop-blur-sm"
+      className="relative z-20 py-20 sm:py-24 text-[#EDEAE2] border-t border-[#C6A66B]/18 bg-[#092229]/88"
     >
       <div className="max-w-6xl mx-auto px-5 sm:px-8 md:px-12">
         <div className="flex items-center gap-3 mb-3">

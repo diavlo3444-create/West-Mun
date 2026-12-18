@@ -117,7 +117,7 @@ export const CommitteesSection: React.FC = React.memo(() => {
               }}
               className="h-full"
             >
-              <TiltCard3D className="group p-7 bg-[#0B2A33]/80 backdrop-blur-md border border-[#C6A66B]/25 hover:border-[#C6A66B]/65 transition-colors duration-300 rounded-sm flex flex-col justify-between h-full">
+              <TiltCard3D className="group p-7 bg-[#0B2A33]/92 border border-[#C6A66B]/25 hover:border-[#C6A66B]/65 transition-colors duration-300 rounded-sm flex flex-col justify-between h-full">
                 <div>
                   <div className="flex items-center justify-between mb-4 pb-3 border-b border-[#C6A66B]/18 tilt-depth-badge">
                     <span className="text-[11px] font-mono tracking-[0.2em] uppercase text-[#C6A66B]">
@@ -179,7 +179,7 @@ export const CommitteesSection: React.FC = React.memo(() => {
         {/* Modal for Committee Details (Preserves strict TBA / non-fabrication rules) */}
         {selectedCommittee && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#071A20]/88 backdrop-blur-md"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#071A20]/94"
             role="dialog"
             aria-modal="true"
             aria-labelledby="modal-title"

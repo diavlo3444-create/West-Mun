@@ -60,7 +60,7 @@ export const ScheduleSection: React.FC = React.memo(() => {
               </span>
             </h2>
           </div>
-          <div className="p-3.5 bg-[#0B2A33]/75 backdrop-blur-md border border-[#C6A66B]/30 rounded-sm flex items-center gap-2.5 text-xs text-[#EDEAE2]/85 max-w-md">
+          <div className="p-3.5 bg-[#0B2A33]/92 border border-[#C6A66B]/30 rounded-sm flex items-center gap-2.5 text-xs text-[#EDEAE2]/85 max-w-md">
             <AlertCircle className="w-4 h-4 text-[#C6A66B] shrink-0" />
             <span className="font-light">Dates, times, and venue rooms are subject to change; check back for updates.</span>
           </div>
@@ -97,7 +97,7 @@ export const ScheduleSection: React.FC = React.memo(() => {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
-          className="mb-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-5 bg-[#123C46]/72 backdrop-blur-md border border-[#C6A66B]/25 rounded-sm"
+          className="mb-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-5 bg-[#123C46]/92 border border-[#C6A66B]/25 rounded-sm"
         >
           <h3
             className="text-lg font-serif text-[#EDEAE2]"
@@ -137,7 +137,7 @@ export const ScheduleSection: React.FC = React.memo(() => {
 
               <motion.div
                 whileHover={{ y: -3, transition: { duration: 0.2 } }}
-                className="p-6 sm:p-7 bg-[#0B2A33]/78 backdrop-blur-md border border-[#C6A66B]/25 hover:border-[#C6A66B]/55 rounded-sm transition-colors"
+                className="p-6 sm:p-7 bg-[#0B2A33]/92 border border-[#C6A66B]/25 hover:border-[#C6A66B]/55 rounded-sm transition-colors"
               >
                 <div className="flex flex-wrap items-center justify-between gap-3 mb-2.5">
                   <h4

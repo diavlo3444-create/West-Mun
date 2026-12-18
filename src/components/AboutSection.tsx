@@ -91,7 +91,7 @@ export const AboutSection: React.FC = React.memo(() => {
             transition={{ duration: 0.6, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
             className="space-y-8"
           >
-            <article className="p-8 bg-[#0B2A33]/78 backdrop-blur-md border border-[#C6A66B]/25 rounded-sm hover:border-[#C6A66B]/55 transition-colors">
+            <article className="p-8 bg-[#0B2A33]/92 border border-[#C6A66B]/25 rounded-sm hover:border-[#C6A66B]/55 transition-colors">
               <div className="flex items-center gap-3 mb-4 text-[#C6A66B]">
                 <Target className="w-5 h-5" />
                 <h3
@@ -112,7 +112,7 @@ export const AboutSection: React.FC = React.memo(() => {
               </div>
             </article>
 
-            <article className="p-8 bg-[#0B2A33]/78 backdrop-blur-md border border-[#C6A66B]/25 rounded-sm hover:border-[#C6A66B]/55 transition-colors">
+            <article className="p-8 bg-[#0B2A33]/92 border border-[#C6A66B]/25 rounded-sm hover:border-[#C6A66B]/55 transition-colors">
               <div className="flex items-center gap-3 mb-4 text-[#C6A66B]">
                 <Award className="w-5 h-5" />
                 <h3
@@ -146,7 +146,7 @@ export const AboutSection: React.FC = React.memo(() => {
             transition={{ duration: 0.6, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
             className="space-y-8"
           >
-            <article className="p-8 bg-[#0B2A33]/78 backdrop-blur-md border border-[#C6A66B]/25 rounded-sm hover:border-[#C6A66B]/55 transition-colors h-full flex flex-col justify-between">
+            <article className="p-8 bg-[#0B2A33]/92 border border-[#C6A66B]/25 rounded-sm hover:border-[#C6A66B]/55 transition-colors h-full flex flex-col justify-between">
               <div>
                 <div className="flex items-center gap-3 mb-4 text-[#C6A66B]">
                   <Users2 className="w-5 h-5" />

@@ -33,7 +33,7 @@ export const Footer: React.FC<FooterProps> = React.memo(({ onReplayIntro }) => {
   return (
     <footer
       ref={ref}
-      className="relative z-20 bg-[#123C46]/95 backdrop-blur-md text-[#EDEAE2] border-t border-[#C6A66B]/30 py-16"
+      className="relative z-20 bg-[#123C46]/97 text-[#EDEAE2] border-t border-[#C6A66B]/30 py-16"
     >
       <div
         className={`max-w-7xl mx-auto px-5 sm:px-8 md:px-12 transition-[opacity,transform] duration-1000 ease-out will-change-[opacity,transform] ${

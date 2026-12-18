@@ -52,7 +52,7 @@ export const RegistrationSection: React.FC = React.memo(() => {
             animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
             transition={{ duration: 0.55, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
             whileHover={{ y: -4, transition: { duration: 0.2 } }}
-            className="min-w-0 p-8 bg-[#0B2A33]/80 backdrop-blur-md border border-[#C6A66B]/25 rounded-sm relative flex flex-col justify-between hover:border-[#C6A66B]/60 transition-[transform,border-color,box-shadow] duration-300"
+            className="min-w-0 p-8 bg-[#0B2A33]/92 border border-[#C6A66B]/25 rounded-sm relative flex flex-col justify-between hover:border-[#C6A66B]/60 transition-[transform,border-color,box-shadow] duration-300"
           >
             <div>
               <div className="flex flex-wrap justify-between items-center gap-x-4 gap-y-2 mb-5 pb-3 border-b border-[#C6A66B]/18">
@@ -98,7 +98,7 @@ export const RegistrationSection: React.FC = React.memo(() => {
             animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
             transition={{ duration: 0.55, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
             whileHover={{ y: -4, transition: { duration: 0.2 } }}
-            className="min-w-0 p-8 bg-[#123C46]/78 backdrop-blur-md border border-[#C6A66B]/50 rounded-sm relative flex flex-col justify-between shadow-[0_0_32px_rgba(198,166,107,0.08)] hover:border-[#C6A66B] transition-[transform,border-color,box-shadow] duration-300"
+            className="min-w-0 p-8 bg-[#123C46]/92 border border-[#C6A66B]/50 rounded-sm relative flex flex-col justify-between shadow-[0_0_32px_rgba(198,166,107,0.08)] hover:border-[#C6A66B] transition-[transform,border-color,box-shadow] duration-300"
           >
             <div>
               <div className="flex flex-wrap justify-between items-center gap-x-4 gap-y-2 mb-5 pb-3 border-b border-[#C6A66B]/25">
@@ -144,7 +144,7 @@ export const RegistrationSection: React.FC = React.memo(() => {
             animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
             transition={{ duration: 0.55, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
             whileHover={{ y: -4, transition: { duration: 0.2 } }}
-            className="min-w-0 p-8 bg-gradient-to-b from-[#123C46]/85 to-[#0B2A33]/85 backdrop-blur-md border border-[#C6A66B]/35 rounded-sm relative flex flex-col justify-between hover:border-[#C6A66B]/75 transition-[transform,border-color,box-shadow] duration-300"
+            className="min-w-0 p-8 bg-gradient-to-b from-[#123C46]/94 to-[#0B2A33]/94 border border-[#C6A66B]/35 rounded-sm relative flex flex-col justify-between hover:border-[#C6A66B]/75 transition-[transform,border-color,box-shadow] duration-300"
           >
             <div>
               <div className="flex justify-between items-center mb-5 pb-3 border-b border-[#C6A66B]/20">
@@ -184,7 +184,7 @@ export const RegistrationSection: React.FC = React.memo(() => {
           transition={{ duration: 0.6, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
           className="mt-10 grid gap-6 lg:grid-cols-2"
         >
-          <div className="p-7 sm:p-8 bg-[#0B2A33]/80 backdrop-blur-md border border-[#C6A66B]/30 rounded-sm text-center flex flex-col justify-between">
+          <div className="p-7 sm:p-8 bg-[#0B2A33]/92 border border-[#C6A66B]/30 rounded-sm text-center flex flex-col justify-between">
             <div>
               <div className="inline-flex items-center gap-2 mb-3 text-[11px] font-mono text-[#C6A66B] uppercase tracking-[0.18em]">
                 <ShieldCheck className="w-3.5 h-3.5 text-[#C6A66B]" />
@@ -225,7 +225,7 @@ export const RegistrationSection: React.FC = React.memo(() => {
             </div>
           </div>
 
-          <div className="p-7 sm:p-8 bg-gradient-to-b from-[#123C46]/80 to-[#0B2A33]/82 backdrop-blur-md border border-[#C6A66B]/30 rounded-sm text-center flex flex-col items-center justify-center">
+          <div className="p-7 sm:p-8 bg-gradient-to-b from-[#123C46]/92 to-[#0B2A33]/94 border border-[#C6A66B]/30 rounded-sm text-center flex flex-col items-center justify-center">
             <span
               className={`mb-4 text-[10px] font-mono uppercase tracking-[0.2em] border-b pb-1 ${
                 chairApplicationsOpen

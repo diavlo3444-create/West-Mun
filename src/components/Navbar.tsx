@@ -63,11 +63,11 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-40 w-full py-3.5 sm:py-4 transition-[background-color,border-color,opacity,backdrop-filter] duration-500 ease-out ${
+        className={`fixed top-0 left-0 right-0 z-40 w-full py-3.5 sm:py-4 transition-[background-color,border-color,opacity] duration-500 ease-out ${
           navVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'
         } ${
           isScrolled || menuOpen
-            ? 'bg-[#123C46]/92 backdrop-blur-md border-b border-[#C6A66B]/25 shadow-[0_12px_36px_rgba(6,24,29,0.42)]'
+            ? 'bg-[#123C46]/96 border-b border-[#C6A66B]/25 shadow-[0_12px_36px_rgba(6,24,29,0.42)]'
             : 'bg-gradient-to-b from-[#082027]/88 via-[#082027]/35 to-transparent border-b border-transparent'
         }`}
       >
@@ -162,7 +162,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
 
       {/* Mobile Navigation Overlay */}
       <div
-        className={`fixed inset-0 z-30 bg-[#0A2730]/98 backdrop-blur-md flex flex-col justify-center items-start px-8 sm:px-12 gap-6 lg:hidden transition-opacity duration-300 ease-in-out ${
+        className={`fixed inset-0 z-30 bg-[#0A2730]/99 flex flex-col justify-center items-start px-8 sm:px-12 gap-6 lg:hidden transition-opacity duration-300 ease-in-out ${
           menuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
         aria-hidden={!menuOpen}

@@ -188,7 +188,7 @@ export const SecretariatSection: React.FC = React.memo(() => {
                 className={`${spanClass} h-full`}
               >
                 <TiltCard3D
-                className={`group p-6 sm:p-7 bg-[#0B2A33]/82 backdrop-blur-md border rounded-sm transition-colors duration-300 flex flex-col items-center text-center relative overflow-hidden h-full ${
+                className={`group p-6 sm:p-7 bg-[#0B2A33]/92 border rounded-sm transition-colors duration-300 flex flex-col items-center text-center relative overflow-hidden h-full ${
                   member.isConfirmed
                     ? 'border-[#C6A66B]/45 hover:border-[#C6A66B] shadow-[0_0_28px_rgba(198,166,107,0.08)]'
                     : 'border-[#C6A66B]/22 hover:border-[#C6A66B]/55'

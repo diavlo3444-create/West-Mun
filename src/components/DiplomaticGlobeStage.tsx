@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { createEarthTextures } from './globe/earthTextures';
 import {
   DIPLOMATIC_ARCS,
@@ -13,10 +12,9 @@ import {
 
 interface DestinationMetric {
   destination: GlobeDestination;
+  anchorY: number;
   startY: number;
   endY: number;
-  transitionStart: number;
-  transitionEnd: number;
   quat: THREE.Quaternion;
 }
 
@@ -34,10 +32,12 @@ function isSoftwareWebGL(gl: WebGLRenderingContext | WebGL2RenderingContext | nu
 
 export const DiplomaticGlobeStage: React.FC = React.memo(() => {
   const hostRef = useRef<HTMLDivElement>(null);
+  const indicatorRef = useRef<HTMLDivElement>(null);
+  const indicatorLabelRef = useRef<HTMLSpanElement>(null);
+  const indicatorCoordsRef = useRef<HTMLSpanElement>(null);
   const [fallbackMode, setFallbackMode] = useState(false);
-  const [activeDestination, setActiveDestination] = useState<GlobeDestination>(GLOBE_DESTINATIONS[0]);
 
-  const activeIdRef = useRef<string>(GLOBE_DESTINATIONS[0].id);
+  const initialDest = GLOBE_DESTINATIONS[0];
 
   useEffect(() => {
     const host = hostRef.current;
@@ -47,14 +47,30 @@ export const DiplomaticGlobeStage: React.FC = React.memo(() => {
     const isMobile = window.innerWidth < 768;
 
     let renderer: THREE.WebGLRenderer | null = null;
-    let pmremGenerator: THREE.PMREMGenerator | null = null;
-    let envRT: THREE.WebGLRenderTarget | null = null;
     let rafId = 0;
+    let measureTimer = 0;
     let disposed = false;
+    let activeId = GLOBE_DESTINATIONS[0].id;
+    let isTabVisible = !document.hidden;
+    let lastViewportW = window.innerWidth;
+    let lastViewportH = window.innerHeight;
 
     const geometries: THREE.BufferGeometry[] = [];
     const materials: THREE.Material[] = [];
     const textures: THREE.Texture[] = [];
+
+    const updateIndicator = (dest: GlobeDestination) => {
+      if (indicatorRef.current) {
+        indicatorRef.current.dataset.continent = dest.continentKey;
+        indicatorRef.current.dataset.step = `${dest.stepNumber}/${dest.totalSteps}`;
+      }
+      if (indicatorLabelRef.current) {
+        indicatorLabelRef.current.textContent = `${dest.continentLabel} — ${dest.stepNumber} / ${dest.totalSteps}`;
+      }
+      if (indicatorCoordsRef.current) {
+        indicatorCoordsRef.current.textContent = `· ${dest.coordinatesLabel}`;
+      }
+    };
 
     // Precomputed exact North-Up quaternion for the initial Africa destination
     const initialQuat = targetQuaternionForLatLon(
@@ -88,43 +104,30 @@ export const DiplomaticGlobeStage: React.FC = React.memo(() => {
 
       raw.sort((a, b) => a.startY - b.startY);
 
-      destinationMetrics = raw.map((item, idx) => {
-        const span = Math.max(1, item.endY - item.startY);
-        const nextItem = raw[idx + 1];
-        // Hold the continent centered across ~75%+ of the section before transitioning cleanly
-        const transitionStart = nextItem
-          ? Math.max(item.startY + span * 0.72, item.endY - 220)
-          : item.endY;
-        const transitionEnd = nextItem
-          ? Math.min(nextItem.startY + Math.min(Math.max(1, nextItem.endY - nextItem.startY) * 0.12, 160), nextItem.endY)
-          : item.endY;
-
-        return {
-          destination: item.destination,
-          startY: item.startY,
-          endY: item.endY,
-          transitionStart,
-          transitionEnd: Math.max(transitionStart + 1, transitionEnd),
-          quat: targetQuaternionForLatLon(item.destination.lat, item.destination.lon),
-        };
-      });
+      destinationMetrics = raw.map((item, idx) => ({
+        destination: item.destination,
+        // Match CSS scroll-margin-top (84px) for section anchors while locking top of page strictly to 0
+        anchorY: idx === 0 ? 0 : Math.max(0, item.startY - 84),
+        startY: item.startY,
+        endY: item.endY,
+        quat: targetQuaternionForLatLon(item.destination.lat, item.destination.lon),
+      }));
     };
 
     const computeScrollTargets = () => {
       if (!destinationMetrics.length) return;
       const scrollY = window.scrollY || window.pageYOffset || 0;
-      const viewMid = scrollY + window.innerHeight * 0.42;
-      const mobileNow = window.innerWidth < 768;
+      const mobileNow = lastViewportW < 768;
 
       let idxA = 0;
       let idxB = 0;
       let blend = 0;
 
       const lastIdx = destinationMetrics.length - 1;
-      if (viewMid <= destinationMetrics[0].transitionStart) {
+      if (scrollY <= destinationMetrics[0].anchorY) {
         idxA = idxB = 0;
         blend = 0;
-      } else if (viewMid >= destinationMetrics[lastIdx - 1]?.transitionEnd) {
+      } else if (scrollY >= destinationMetrics[lastIdx].anchorY) {
         idxA = idxB = lastIdx;
         blend = 0;
       } else {
@@ -132,19 +135,12 @@ export const DiplomaticGlobeStage: React.FC = React.memo(() => {
           const cur = destinationMetrics[i];
           const next = destinationMetrics[i + 1];
 
-          if (viewMid >= cur.transitionStart && viewMid <= cur.transitionEnd) {
+          if (scrollY >= cur.anchorY && scrollY <= next.anchorY) {
             idxA = i;
             idxB = i + 1;
-            const span = Math.max(1, cur.transitionEnd - cur.transitionStart);
-            const rawT = THREE.MathUtils.clamp((viewMid - cur.transitionStart) / span, 0, 1);
-            // Smoothstep easing strictly between destinations
-            blend = rawT * rawT * (3 - 2 * rawT);
-            break;
-          }
-
-          if (viewMid > cur.transitionEnd && viewMid < next.transitionStart) {
-            idxA = idxB = i + 1;
-            blend = 0;
+            const span = Math.max(1, next.anchorY - cur.anchorY);
+            // Continuous linear progression from top to bottom of each section
+            blend = THREE.MathUtils.clamp((scrollY - cur.anchorY) / span, 0, 1);
             break;
           }
         }
@@ -155,10 +151,11 @@ export const DiplomaticGlobeStage: React.FC = React.memo(() => {
       const destA = metricA.destination;
       const destB = metricB.destination;
 
+      // Switch bottom-left continent indicator halfway (50%) through each glide
       const activeDest = blend < 0.5 ? destA : destB;
-      if (activeDest.id !== activeIdRef.current) {
-        activeIdRef.current = activeDest.id;
-        setActiveDestination(activeDest);
+      if (activeDest.id !== activeId) {
+        activeId = activeDest.id;
+        updateIndicator(activeDest);
       }
 
       targetState.quat.slerpQuaternions(metricA.quat, metricB.quat, blend);
@@ -183,36 +180,58 @@ export const DiplomaticGlobeStage: React.FC = React.memo(() => {
     };
 
     let camera: THREE.PerspectiveCamera | null = null;
+    let requestRender: () => void = () => {};
+
+    const scheduleMeasure = () => {
+      window.clearTimeout(measureTimer);
+      measureTimer = window.setTimeout(() => {
+        if (disposed) return;
+        measureDestinations();
+        computeScrollTargets();
+        requestRender();
+      }, 150);
+    };
 
     const onResize = () => {
+      const w = Math.max(1, window.innerWidth);
+      const h = Math.max(1, window.innerHeight);
+      // Shield mobile WebGL framebuffer from URL-bar collapse/expand jitter mid-scroll
+      const widthChanged = Math.abs(w - lastViewportW) > 1;
+      const bigHeightChange = Math.abs(h - lastViewportH) > 140;
+      if (!widthChanged && !bigHeightChange) return;
+
+      lastViewportW = w;
+      lastViewportH = h;
+
       if (renderer && camera) {
-        const w = Math.max(1, window.innerWidth);
-        const h = Math.max(1, window.innerHeight);
         renderer.setSize(w, h, false);
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
       }
-      measureDestinations();
+      scheduleMeasure();
       computeScrollTargets();
+      requestRender();
     };
 
     const onScroll = () => {
       computeScrollTargets();
+      requestRender();
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onResize, { passive: true });
 
     const settleTimer = window.setTimeout(() => {
+      if (disposed) return;
       measureDestinations();
       computeScrollTargets();
+      requestRender();
     }, 900);
 
     let bodyObserver: ResizeObserver | null = null;
     if (typeof ResizeObserver !== 'undefined') {
       bodyObserver = new ResizeObserver(() => {
-        measureDestinations();
-        computeScrollTargets();
+        scheduleMeasure();
       });
       bodyObserver.observe(document.body);
     }
@@ -224,13 +243,17 @@ export const DiplomaticGlobeStage: React.FC = React.memo(() => {
 
     try {
       const scene = new THREE.Scene();
-      camera = new THREE.PerspectiveCamera(35, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera = new THREE.PerspectiveCamera(35, lastViewportW / lastViewportH, 0.1, 100);
       camera.position.set(0, 0, targetState.camZ);
 
+      // Opaque WebGL canvas eliminates expensive full-screen alpha compositing on mobile GPUs
       renderer = new THREE.WebGLRenderer({
-        alpha: true,
+        alpha: false,
         antialias: !isMobile,
-        powerPreference: 'high-performance',
+        powerPreference: isMobile ? 'default' : 'high-performance',
+        precision: isMobile ? 'mediump' : 'highp',
+        depth: true,
+        stencil: false,
       });
 
       const gl = renderer.getContext();
@@ -239,36 +262,58 @@ export const DiplomaticGlobeStage: React.FC = React.memo(() => {
         renderer = null;
         setFallbackMode(true);
       } else {
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
-        renderer.setSize(window.innerWidth, window.innerHeight, false);
-        renderer.setClearColor(0x000000, 0);
-        renderer.outputColorSpace = THREE.SRGBColorSpace;
-        renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.08;
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1 : 1.5));
+        renderer.setSize(lastViewportW, lastViewportH, false);
+        renderer.setClearColor(0x071a20, 1);
         renderer.domElement.style.cssText = 'display:block;width:100%;height:100%;outline:none;pointer-events:none;';
         renderer.domElement.setAttribute('aria-hidden', 'true');
         host.appendChild(renderer.domElement);
 
-        // Subtle PBR Environment for ocean specular highlights and champagne gold arcs
-        pmremGenerator = new THREE.PMREMGenerator(renderer);
-        const roomEnv = new RoomEnvironment();
-        envRT = pmremGenerator.fromScene(roomEnv, 0.04);
-        scene.environment = envRT.texture;
-        scene.environmentIntensity = 0.42;
-        roomEnv.dispose();
+        // Built-in opaque radial atmospheric backdrop (replaces alpha-blended DOM backdrop)
+        const bgGeo = new THREE.PlaneGeometry(2, 2);
+        const bgMat = new THREE.ShaderMaterial({
+          uniforms: {
+            uCenter: { value: new THREE.Vector2(0.62, 0.55) },
+            uInner: { value: new THREE.Color('#075B5B') },
+            uMid: { value: new THREE.Color('#123C46') },
+            uOuter: { value: new THREE.Color('#071A20') },
+          },
+          vertexShader: `
+            varying vec2 vUv;
+            void main() {
+              vUv = uv;
+              gl_Position = vec4(position.xy, 0.9999, 1.0);
+            }
+          `,
+          fragmentShader: `
+            uniform vec2 uCenter;
+            uniform vec3 uInner;
+            uniform vec3 uMid;
+            uniform vec3 uOuter;
+            varying vec2 vUv;
+            void main() {
+              vec2 d = (vUv - uCenter) / vec2(0.85, 0.75);
+              float dist = length(d);
+              vec3 c0 = mix(uOuter, uInner, 0.34);
+              vec3 c1 = mix(uOuter, uMid, 0.72);
+              vec3 col = dist < 0.48
+                ? mix(c0, c1, dist / 0.48)
+                : mix(c1, uOuter, clamp((dist - 0.48) / 0.52, 0.0, 1.0));
+              gl_FragColor = vec4(col, 1.0);
+            }
+          `,
+          depthTest: false,
+          depthWrite: false,
+        });
+        const bgQuad = new THREE.Mesh(bgGeo, bgMat);
+        bgQuad.frustumCulled = false;
+        bgQuad.renderOrder = -10;
+        scene.add(bgQuad);
+        geometries.push(bgGeo);
+        materials.push(bgMat);
 
-        // Cinematic Three-Point Diplomatic Lighting
-        const ambient = new THREE.AmbientLight(0xd9e8e5, 0.65);
-        const keySun = new THREE.DirectionalLight(0xedeae2, 2.2);
-        keySun.position.set(4.5, 2.4, 5.2);
-        const tealRim = new THREE.DirectionalLight(0x75a9a1, 1.15);
-        tealRim.position.set(-5.0, -1.5, -2.5);
-        const goldFill = new THREE.PointLight(0xc6a66b, 1.4, 14);
-        goldFill.position.set(2.2, -2.0, 3.2);
-        scene.add(ambient, keySun, tealRim, goldFill);
-
-        // Restrained Deep-Space Starfield (fixed so nothing drifts against scroll focus)
-        const starCount = isMobile ? 380 : 820;
+        // Lightweight deep-space starfield (fixed so nothing drifts against scroll focus)
+        const starCount = isMobile ? 160 : 380;
         const starPos = new Float32Array(starCount * 3);
         let seed = 109;
         const rand = () => {
@@ -276,7 +321,7 @@ export const DiplomaticGlobeStage: React.FC = React.memo(() => {
           return (seed - 1) / 2147483646;
         };
         for (let i = 0; i < starCount; i++) {
-          const r = 9 + rand() * 16;
+          const r = 9 + rand() * 14;
           const theta = rand() * Math.PI * 2;
           const phi = Math.acos(2 * rand() - 1);
           starPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
@@ -287,9 +332,9 @@ export const DiplomaticGlobeStage: React.FC = React.memo(() => {
         starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
         const starMat = new THREE.PointsMaterial({
           color: 0xedeae2,
-          size: isMobile ? 0.022 : 0.018,
+          size: isMobile ? 0.032 : 0.022,
           transparent: true,
-          opacity: 0.38,
+          opacity: 0.36,
           sizeAttenuation: true,
           depthWrite: false,
         });
@@ -309,57 +354,93 @@ export const DiplomaticGlobeStage: React.FC = React.memo(() => {
         earthGroup.quaternion.copy(targetState.quat);
         rigGroup.add(earthGroup);
 
-        // Earth Core Sphere
+        // Single-texture, single-pass custom GLSL Earth shader
+        // Computes diffuse sun lighting, ocean specular sheen, and Soft Teal -> Ivory Fresnel rim in ONE draw call!
         const EARTH_RADIUS = 1.28;
-        const segments = isMobile ? 48 : 88;
+        const segments = isMobile ? 32 : 52;
         const texBundle = createEarthTextures(isMobile);
-        textures.push(texBundle.albedoMap, texBundle.roughnessMap, texBundle.bumpMap, texBundle.cloudMap);
+        textures.push(texBundle.albedoMap);
 
         const earthGeo = new THREE.SphereGeometry(EARTH_RADIUS, segments, segments);
-        const earthMat = new THREE.MeshStandardMaterial({
-          map: texBundle.albedoMap,
-          roughnessMap: texBundle.roughnessMap,
-          bumpMap: texBundle.bumpMap,
-          bumpScale: 0.025,
-          roughness: 0.9,
-          metalness: 0.12,
+        const earthMat = new THREE.ShaderMaterial({
+          uniforms: {
+            uMap: { value: texBundle.albedoMap },
+            uSunDir: { value: new THREE.Vector3(0.58, 0.34, 0.74).normalize() },
+            uRimTeal: { value: new THREE.Color('#75A9A1') },
+            uRimIvory: { value: new THREE.Color('#EDEAE2') },
+            uGold: { value: new THREE.Color('#C6A66B') },
+          },
+          vertexShader: `
+            varying vec2 vUv;
+            varying vec3 vWorldNormal;
+            varying vec3 vViewPos;
+            void main() {
+              vUv = uv;
+              vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+              vWorldNormal = normalize(mat3(modelMatrix) * normal);
+              vViewPos = -mvPos.xyz;
+              gl_Position = projectionMatrix * mvPos;
+            }
+          `,
+          fragmentShader: `
+            uniform sampler2D uMap;
+            uniform vec3 uSunDir;
+            uniform vec3 uRimTeal;
+            uniform vec3 uRimIvory;
+            uniform vec3 uGold;
+            varying vec2 vUv;
+            varying vec3 vWorldNormal;
+            varying vec3 vViewPos;
+            void main() {
+              vec3 texel = texture2D(uMap, vUv).rgb;
+              vec3 n = normalize(vWorldNormal);
+              vec3 v = normalize(vViewPos);
+              vec3 l = uSunDir;
+
+              float ndl = max(dot(n, l), 0.0);
+              float shade = 0.36 + 0.76 * ndl;
+
+              // Ocean mask directly from baked palette (no extra texture reads or premultiplied alpha issues)
+              float isOcean = 1.0 - smoothstep(0.25, 0.32, texel.g);
+
+              // Crisp ocean specular highlight (clamped base avoids pow(0,x) undefined on mobile GPUs)
+              vec3 h = normalize(l + v);
+              float spec = pow(max(dot(n, h), 0.0001), 26.0) * isOcean * 0.28 * smoothstep(0.0, 0.25, ndl);
+
+              // Soft Teal -> Warm Ivory Fresnel rim inside the same pass
+              float rim = pow(clamp(1.0 - max(dot(n, v), 0.0), 0.0001, 1.0), 2.8);
+              float sunRim = smoothstep(-0.25, 0.85, dot(n, l));
+              vec3 rimCol = mix(uRimTeal, uRimIvory, sunRim * 0.42);
+
+              vec3 col = texel * shade + vec3(0.93, 0.92, 0.88) * spec + rimCol * rim * (0.28 + 0.34 * sunRim);
+
+              // Subtle warm Champagne Gold fill on lower-right twilight edge
+              float warm = max(dot(n, normalize(vec3(0.42, -0.38, 0.62))), 0.0);
+              col += uGold * warm * 0.045;
+
+              gl_FragColor = vec4(col, 1.0);
+            }
+          `,
         });
         const earthMesh = new THREE.Mesh(earthGeo, earthMat);
         earthGroup.add(earthMesh);
         geometries.push(earthGeo);
         materials.push(earthMat);
 
-        // Subtle Cloud Shell locked cleanly to Earth
-        const cloudGeo = new THREE.SphereGeometry(EARTH_RADIUS * 1.015, isMobile ? 36 : 64, isMobile ? 36 : 64);
-        const cloudMat = new THREE.MeshStandardMaterial({
-          map: texBundle.cloudMap,
-          transparent: true,
-          opacity: 0.2,
-          roughness: 1,
-          metalness: 0,
-          depthWrite: false,
-        });
-        const cloudMesh = new THREE.Mesh(cloudGeo, cloudMat);
-        earthGroup.add(cloudMesh);
-        geometries.push(cloudGeo);
-        materials.push(cloudMat);
-
-        // Fresnel Atmospheric Rim Scattering (Soft Teal -> Warm Ivory glow)
-        const atmosGeo = new THREE.SphereGeometry(EARTH_RADIUS * 1.085, isMobile ? 36 : 64, isMobile ? 36 : 64);
+        // Single lean outer atmospheric halo (Soft Teal back-rim)
+        const atmosGeo = new THREE.SphereGeometry(EARTH_RADIUS * 1.075, isMobile ? 22 : 32, isMobile ? 22 : 32);
         const atmosMat = new THREE.ShaderMaterial({
           uniforms: {
             uTeal: { value: new THREE.Color('#75A9A1') },
             uIvory: { value: new THREE.Color('#EDEAE2') },
-            uSunDir: { value: new THREE.Vector3(0.65, 0.35, 0.72).normalize() },
+            uSunDir: { value: new THREE.Vector3(0.58, 0.34, 0.74).normalize() },
           },
           vertexShader: `
             varying vec3 vNormal;
             varying vec3 vViewPos;
-            varying vec3 vWorldNormal;
             void main() {
               vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
               vNormal = normalize(normalMatrix * normal);
-              vWorldNormal = normalize(mat3(modelMatrix) * normal);
               vViewPos = -mvPos.xyz;
               gl_Position = projectionMatrix * mvPos;
             }
@@ -370,14 +451,13 @@ export const DiplomaticGlobeStage: React.FC = React.memo(() => {
             uniform vec3 uSunDir;
             varying vec3 vNormal;
             varying vec3 vViewPos;
-            varying vec3 vWorldNormal;
             void main() {
               vec3 n = normalize(vNormal);
               vec3 v = normalize(vViewPos);
-              float rim = pow(clamp(1.0 - max(dot(n, v), 0.0), 0.0, 1.0), 3.1);
-              float sunFactor = smoothstep(-0.35, 0.75, dot(normalize(vWorldNormal), uSunDir));
-              vec3 col = mix(uTeal, uIvory, sunFactor * 0.42);
-              gl_FragColor = vec4(col, rim * (0.22 + 0.38 * sunFactor));
+              float rim = pow(clamp(max(dot(-n, v), 0.0001) / 0.42, 0.0001, 1.0), 2.2);
+              float sunFactor = smoothstep(-0.3, 0.75, dot(n, uSunDir));
+              vec3 col = mix(uTeal, uIvory, sunFactor * 0.38);
+              gl_FragColor = vec4(col, rim * (0.18 + 0.28 * sunFactor));
             }
           `,
           transparent: true,
@@ -391,7 +471,7 @@ export const DiplomaticGlobeStage: React.FC = React.memo(() => {
         materials.push(atmosMat);
 
         // Subtle Architectural Meridian Halo Ring
-        const ringGeo = new THREE.TorusGeometry(EARTH_RADIUS * 1.18, 0.0022, 8, 128);
+        const ringGeo = new THREE.TorusGeometry(EARTH_RADIUS * 1.18, 0.0024, 4, isMobile ? 48 : 80);
         const ringMat = new THREE.MeshBasicMaterial({
           color: 0xc6a66b,
           transparent: true,
@@ -405,12 +485,11 @@ export const DiplomaticGlobeStage: React.FC = React.memo(() => {
 
         // Diplomatic Continent & Host Capital Hub Markers
         const hubPositions = new Map<string, THREE.Vector3>();
-        const primaryHalos: THREE.Mesh[] = [];
-        const surfaceDotGeo = new THREE.SphereGeometry(0.015, 12, 12);
-        const primaryDotGeo = new THREE.SphereGeometry(0.022, 14, 14);
+        const surfaceDotGeo = new THREE.SphereGeometry(0.015, 8, 8);
+        const primaryDotGeo = new THREE.SphereGeometry(0.022, 10, 10);
         const dotMat = new THREE.MeshBasicMaterial({ color: 0xedeae2 });
         const primaryDotMat = new THREE.MeshBasicMaterial({ color: 0xc6a66b });
-        const hubRingGeo = new THREE.TorusGeometry(0.042, 0.0022, 8, 32);
+        const hubRingGeo = new THREE.TorusGeometry(0.042, 0.0024, 4, 18);
         const hubRingMat = new THREE.MeshBasicMaterial({
           color: 0xc6a66b,
           transparent: true,
@@ -435,26 +514,20 @@ export const DiplomaticGlobeStage: React.FC = React.memo(() => {
           );
           hubGroup.add(dot);
 
-          if (hub.isPrimary) {
-            const haloMat = hubRingMat.clone();
-            materials.push(haloMat);
-            const haloMesh = new THREE.Mesh(hubRingGeo, haloMat);
-            hubGroup.add(haloMesh);
-            primaryHalos.push(haloMesh);
-          } else {
-            const subtleRing = new THREE.Mesh(hubRingGeo, hubRingMat);
-            subtleRing.scale.setScalar(0.68);
-            hubGroup.add(subtleRing);
+          const ringMesh = new THREE.Mesh(hubRingGeo, hubRingMat);
+          if (!hub.isPrimary) {
+            ringMesh.scale.setScalar(0.68);
           }
+          hubGroup.add(ringMesh);
 
           earthGroup.add(hubGroup);
         }
 
-        // Champagne Gold Diplomatic Route Arcs
+        // Champagne Gold Diplomatic Route Arcs (lean 4-sided tubes)
         const arcMat = new THREE.MeshBasicMaterial({
           color: 0xc6a66b,
           transparent: true,
-          opacity: 0.4,
+          opacity: 0.42,
         });
         materials.push(arcMat);
 
@@ -466,7 +539,7 @@ export const DiplomaticGlobeStage: React.FC = React.memo(() => {
           const distance = pA.distanceTo(pB);
           const arcPeak = EARTH_RADIUS + Math.min(0.42, distance * 0.22);
           const points: THREE.Vector3[] = [];
-          const steps = 28;
+          const steps = isMobile ? 14 : 20;
           for (let s = 0; s <= steps; s++) {
             const t = s / steps;
             const interp = new THREE.Vector3().lerpVectors(pA, pB, t).normalize();
@@ -476,22 +549,28 @@ export const DiplomaticGlobeStage: React.FC = React.memo(() => {
           }
 
           const curve = new THREE.CatmullRomCurve3(points);
-          const tubeGeo = new THREE.TubeGeometry(curve, isMobile ? 28 : 44, 0.0032, 6, false);
+          const tubeGeo = new THREE.TubeGeometry(curve, isMobile ? 16 : 28, 0.0034, 4, false);
           const arcMesh = new THREE.Mesh(tubeGeo, arcMat);
           earthGroup.add(arcMesh);
           geometries.push(tubeGeo);
         });
 
+        // Pre-warm shaders before first scroll so transitions never hitch
+        renderer.compile(scene, camera);
+
+        // Snappier scroll-locked damping on mobile so the globe tracks touch scrolling briskly
+        const slerpLambda = isMobile ? 15 : 10;
+        const dampLambda = isMobile ? 14 : 9;
         let lastTime = performance.now();
-        let isTabVisible = !document.hidden;
 
         const renderFrame = (now: number) => {
-          if (disposed || !renderer || !camera) return;
-          if (!isTabVisible) return;
+          rafId = 0;
+          if (disposed || !renderer || !camera || !isTabVisible) return;
 
           const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
           lastTime = now;
-          const elapsed = now * 0.001;
+
+          let isSettled = true;
 
           if (prefersReducedMotion) {
             earthGroup.quaternion.copy(targetState.quat);
@@ -499,44 +578,59 @@ export const DiplomaticGlobeStage: React.FC = React.memo(() => {
             rigGroup.scale.setScalar(targetState.scale);
             camera.position.z = targetState.camZ;
           } else {
-            // Deterministic shortest-path slerp strictly toward active continent target
-            const slerpFactor = 1 - Math.exp(-5.8 * dt);
+            const slerpFactor = 1 - Math.exp(-slerpLambda * dt);
             earthGroup.quaternion.slerp(targetState.quat, slerpFactor);
 
-            rigGroup.position.x = THREE.MathUtils.damp(rigGroup.position.x, targetState.offsetX, 5.2, dt);
-            rigGroup.position.y = THREE.MathUtils.damp(rigGroup.position.y, targetState.offsetY, 5.2, dt);
-            const nextScale = THREE.MathUtils.damp(rigGroup.scale.x, targetState.scale, 5.2, dt);
+            rigGroup.position.x = THREE.MathUtils.damp(rigGroup.position.x, targetState.offsetX, dampLambda, dt);
+            rigGroup.position.y = THREE.MathUtils.damp(rigGroup.position.y, targetState.offsetY, dampLambda, dt);
+            const nextScale = THREE.MathUtils.damp(rigGroup.scale.x, targetState.scale, dampLambda, dt);
             rigGroup.scale.setScalar(nextScale);
-            camera.position.z = THREE.MathUtils.damp(camera.position.z, targetState.camZ, 5.2, dt);
+            camera.position.z = THREE.MathUtils.damp(camera.position.z, targetState.camZ, dampLambda, dt);
 
-            for (const halo of primaryHalos) {
-              const pulse = 1 + Math.sin(elapsed * 2.2) * 0.14;
-              halo.scale.setScalar(pulse);
-              const mat = halo.material as THREE.MeshBasicMaterial;
-              mat.opacity = 0.52 + Math.cos(elapsed * 2.2) * 0.24;
+            const qDot = Math.min(1, Math.abs(earthGroup.quaternion.dot(targetState.quat)));
+            const quatErr = 1 - qDot;
+            const posErr =
+              Math.abs(rigGroup.position.x - targetState.offsetX) +
+              Math.abs(rigGroup.position.y - targetState.offsetY);
+            const scaleErr = Math.abs(rigGroup.scale.x - targetState.scale);
+            const camErr = Math.abs(camera.position.z - targetState.camZ);
+
+            isSettled = quatErr < 0.000003 && posErr < 0.0006 && scaleErr < 0.0006 && camErr < 0.0006;
+
+            if (isSettled) {
+              earthGroup.quaternion.copy(targetState.quat);
+              rigGroup.position.set(targetState.offsetX, targetState.offsetY, 0);
+              rigGroup.scale.setScalar(targetState.scale);
+              camera.position.z = targetState.camZ;
             }
           }
 
           renderer.render(scene, camera);
-          if (!prefersReducedMotion) {
+
+          if (!prefersReducedMotion && !isSettled) {
             rafId = requestAnimationFrame(renderFrame);
           }
+        };
+
+        requestRender = () => {
+          if (disposed || !renderer || !camera || !isTabVisible || rafId) return;
+          lastTime = performance.now();
+          rafId = requestAnimationFrame(renderFrame);
         };
 
         onVisibilityChange = () => {
           isTabVisible = !document.hidden;
-          if (isTabVisible && !prefersReducedMotion) {
-            lastTime = performance.now();
-            rafId = requestAnimationFrame(renderFrame);
+          if (isTabVisible) {
+            requestRender();
+          } else if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = 0;
           }
         };
         document.addEventListener('visibilitychange', onVisibilityChange);
 
-        if (prefersReducedMotion) {
-          renderFrame(performance.now());
-        } else {
-          rafId = requestAnimationFrame(renderFrame);
-        }
+        // Initial paint
+        renderFrame(performance.now());
       }
     } catch {
       setFallbackMode(true);
@@ -545,8 +639,12 @@ export const DiplomaticGlobeStage: React.FC = React.memo(() => {
     return () => {
       disposed = true;
       window.clearTimeout(settleTimer);
+      window.clearTimeout(measureTimer);
       bodyObserver?.disconnect();
-      cancelAnimationFrame(rafId);
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
       if (onVisibilityChange) {
@@ -556,8 +654,6 @@ export const DiplomaticGlobeStage: React.FC = React.memo(() => {
       geometries.forEach((g) => g.dispose());
       materials.forEach((m) => m.dispose());
       textures.forEach((t) => t.dispose());
-      envRT?.dispose();
-      pmremGenerator?.dispose();
       if (renderer) {
         renderer.dispose();
         renderer.domElement.remove();
@@ -567,13 +663,9 @@ export const DiplomaticGlobeStage: React.FC = React.memo(() => {
 
   return (
     <>
-      {/* Persistent Full-Viewport Atmospheric & 3D Globe Backdrop */}
+      {/* Persistent Opaque Full-Viewport 3D Globe Backdrop */}
       <div
-        className="fixed inset-0 z-0 pointer-events-none overflow-hidden"
-        style={{
-          background:
-            'radial-gradient(ellipse 85% 75% at 62% 45%, rgba(7, 91, 91, 0.34) 0%, rgba(18, 60, 70, 0.72) 48%, #071A20 100%)',
-        }}
+        className="fixed inset-0 z-0 pointer-events-none overflow-hidden bg-[#071A20]"
         aria-hidden="true"
       >
         <div ref={hostRef} className="absolute inset-0" />
@@ -599,20 +691,21 @@ export const DiplomaticGlobeStage: React.FC = React.memo(() => {
         )}
       </div>
 
-      {/* Minimal Fixed Continent Destination Indicator (Desktop & Mobile) */}
+      {/* Minimal Fixed Continent Destination Indicator (Solid-tint translucent, zero backdrop blur) */}
       <div
+        ref={indicatorRef}
         data-continent-indicator
-        data-continent={activeDestination.continentKey}
-        data-step={`${activeDestination.stepNumber}/${activeDestination.totalSteps}`}
-        className="fixed bottom-4 left-4 sm:bottom-6 sm:left-8 z-30 pointer-events-none flex items-center gap-3 px-3.5 py-2 bg-[#082027]/80 backdrop-blur-md border border-[#C6A66B]/30 rounded-sm text-[10px] sm:text-[11px] font-mono tracking-[0.2em] uppercase text-[#EDEAE2]"
+        data-continent={initialDest.continentKey}
+        data-step={`${initialDest.stepNumber}/${initialDest.totalSteps}`}
+        className="fixed bottom-4 left-4 sm:bottom-6 sm:left-8 z-30 pointer-events-none flex items-center gap-3 px-3.5 py-2 bg-[#082027]/94 border border-[#C6A66B]/30 rounded-sm text-[10px] sm:text-[11px] font-mono tracking-[0.2em] uppercase text-[#EDEAE2]"
         aria-live="polite"
       >
         <span className="h-px w-4 sm:w-6 bg-[#C6A66B]/85 shrink-0" aria-hidden="true" />
-        <span className="text-[#EDEAE2]">
-          {activeDestination.continentLabel} — {activeDestination.stepNumber} / {activeDestination.totalSteps}
+        <span ref={indicatorLabelRef} className="text-[#EDEAE2]">
+          {initialDest.continentLabel} — {initialDest.stepNumber} / {initialDest.totalSteps}
         </span>
-        <span className="hidden sm:inline text-[#75A9A1]" aria-hidden="true">
-          · {activeDestination.coordinatesLabel}
+        <span ref={indicatorCoordsRef} className="hidden sm:inline text-[#75A9A1]" aria-hidden="true">
+          · {initialDest.coordinatesLabel}
         </span>
       </div>
     </>

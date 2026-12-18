@@ -74,7 +74,7 @@ export const ConferenceIntro: React.FC = React.memo(() => {
                   ease: [0.16, 1, 0.3, 1],
                 }}
                 whileHover={{ y: -4, transition: { duration: 0.2 } }}
-                className="p-8 bg-[#0B2A33]/78 backdrop-blur-md border border-[#C6A66B]/25 hover:border-[#C6A66B]/60 transition-colors duration-300 rounded-sm"
+                className="p-8 bg-[#0B2A33]/92 border border-[#C6A66B]/25 hover:border-[#C6A66B]/60 transition-colors duration-300 rounded-sm"
               >
                 <div className="flex items-center justify-between mb-6">
                   <div className="w-10 h-10 rounded-sm bg-[#123C46]/90 border border-[#C6A66B]/30 flex items-center justify-center text-[#C6A66B]">
@@ -103,7 +103,7 @@ export const ConferenceIntro: React.FC = React.memo(() => {
           initial={{ opacity: 0, y: 16 }}
           animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
           transition={{ duration: 0.6, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-          className="p-6 bg-[#123C46]/70 backdrop-blur-md border border-[#C6A66B]/30 rounded-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+          className="p-6 bg-[#123C46]/90 border border-[#C6A66B]/30 rounded-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
         >
           <div className="flex items-center gap-3.5">
             <Globe className="w-5 h-5 text-[#C6A66B] shrink-0" />

@@ -62,6 +62,7 @@ export default defineConfig(() => {
       },
     ],
     resolve: {
+      dedupe: ['react', 'react-dom'],
       alias: {
         '@': typeof import.meta.dirname !== 'undefined' ? import.meta.dirname : path.resolve('.'),
       },
@@ -78,7 +79,7 @@ export default defineConfig(() => {
         'motion/react',
         '@supabase/supabase-js',
         'three',
-        'three/examples/jsm/environments/RoomEnvironment.js',
+        'topojson-client',
         'libphonenumber-js',
         'qrcode',
         'html5-qrcode',

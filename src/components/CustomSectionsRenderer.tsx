@@ -27,7 +27,7 @@ const CustomSectionBlock: React.FC<{ section: CmsCustomSection }> = ({ section }
     <section
       id={section.id}
       ref={ref}
-      className="section-content-visibility relative z-20 py-20 sm:py-28 bg-[#092229]/75 backdrop-blur-sm text-[#EDEAE2] border-t border-[#C6A66B]/18"
+      className="section-content-visibility relative z-20 py-20 sm:py-28 bg-[#092229]/88 text-[#EDEAE2] border-t border-[#C6A66B]/18"
     >
       <div className="max-w-7xl mx-auto px-5 sm:px-8 md:px-12">
         {/* Header */}

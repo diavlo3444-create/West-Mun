@@ -10,7 +10,7 @@ export const AnnouncementsSection: React.FC = React.memo(() => {
   return (
     <section
       id="announcements"
-      className="relative z-20 py-16 sm:py-20 text-[#EDEAE2] border-t border-[#C6A66B]/18 bg-[#092229]/78 backdrop-blur-sm"
+      className="relative z-20 py-16 sm:py-20 text-[#EDEAE2] border-t border-[#C6A66B]/18 bg-[#092229]/88"
     >
       <div className="max-w-4xl mx-auto px-5 sm:px-8 md:px-12">
         <div className="flex items-center gap-3 mb-6">

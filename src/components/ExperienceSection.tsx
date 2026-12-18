@@ -50,7 +50,7 @@ export const ExperienceSection: React.FC = React.memo(() => (
         </p>
       </div>
 
-      <div className="bg-[#0B2A33]/55 backdrop-blur-sm border-t border-[#C6A66B]/20 px-4 sm:px-8">
+      <div className="bg-[#0B2A33]/82 border-t border-[#C6A66B]/20 px-4 sm:px-8">
         {JOURNEY.map((item) => (
           <article
             key={item.number}

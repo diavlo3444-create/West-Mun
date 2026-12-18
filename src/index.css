@@ -89,16 +89,16 @@ body {
     #8BC2BA 78%,
     #C6A66B 100%
   );
-  background-size: 220% auto;
+  background-size: 100% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 0 12px rgba(198, 166, 107, 0.36)) drop-shadow(0 0 24px rgba(117, 169, 161, 0.2));
+  text-shadow: 0 0 14px rgba(198, 166, 107, 0.3);
 }
 
 .shimmer-gold {
-  animation: wm-text-shimmer 7.5s ease-in-out infinite;
+  animation: none;
 }
 
 .shimmer-stagger-1 {
@@ -106,11 +106,11 @@ body {
 }
 
 .shimmer-stagger-2 {
-  animation-delay: 1.1s;
+  animation-delay: 0s;
 }
 
 .shimmer-stagger-4 {
-  animation-delay: 2.2s;
+  animation-delay: 0s;
 }
 
 .shimmer-platinum {
@@ -121,13 +121,13 @@ body {
     #EDEAE2 72%,
     #D6B87F 100%
   );
-  background-size: 220% auto;
+  background-size: 100% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 0 12px rgba(117, 169, 161, 0.32)) drop-shadow(0 0 22px rgba(237, 234, 226, 0.18));
-  animation: wm-text-shimmer 8.5s ease-in-out infinite;
+  text-shadow: 0 0 14px rgba(117, 169, 161, 0.28);
+  animation: none;
 }
 
 .wm-site-gradient-text {
@@ -138,12 +138,12 @@ body {
     #8EC6BE 74%,
     #EDEAE2 100%
   );
-  background-size: 200% auto;
+  background-size: 100% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 0 14px rgba(198, 166, 107, 0.28)) drop-shadow(0 0 26px rgba(7, 91, 91, 0.42));
+  text-shadow: 0 0 16px rgba(198, 166, 107, 0.24);
 }
 
 .wm-glow-gold {
@@ -183,6 +183,7 @@ body {
 .reveal-entry.is-in-view {
   opacity: 1;
   transform: translateY(0);
+  will-change: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -483,10 +484,9 @@ body:has(#hero) .wm-chapter-nav {
   transform: translateX(6px);
   transition: opacity 0.22s ease, transform 0.22s ease;
   pointer-events: none;
-  background: rgba(10, 39, 48, 0.85);
+  background: rgba(10, 39, 48, 0.94);
   border: 1px solid rgba(198, 166, 107, 0.22);
   padding: 4px 10px;
-  backdrop-filter: blur(8px);
 }
 
 .wm-chapter-nav__number {

@@ -60,7 +60,7 @@ export const ConferenceHighlights: React.FC = React.memo(() => {
                 animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
                 transition={{ duration: 0.55, delay: idx * 0.1, ease: [0.16, 1, 0.3, 1] }}
                 whileHover={{ y: -4 }}
-                className="group p-8 bg-[#0B2A33]/78 backdrop-blur-md border border-[#C6A66B]/25 hover:border-[#C6A66B]/60 transition-colors duration-300 rounded-sm relative overflow-hidden"
+                className="group p-8 bg-[#0B2A33]/92 border border-[#C6A66B]/25 hover:border-[#C6A66B]/60 transition-colors duration-300 rounded-sm relative overflow-hidden"
               >
                 <div className="flex items-start justify-between mb-6">
                   <div className="w-12 h-12 rounded-sm bg-[#123C46]/90 border border-[#C6A66B]/30 flex items-center justify-center text-[#C6A66B] group-hover:scale-105 group-hover:border-[#C6A66B]/70 transition-all">

@@ -18,6 +18,7 @@
     "@fontsource/plus-jakarta-sans": "^5.3.0",
     "@supabase/supabase-js": "^2.118.0",
     "@tailwindcss/vite": "^4.3.3",
+    "@types/topojson-client": "^3.1.5",
     "@vitejs/plugin-react": "^6.1.1",
     "html5-qrcode": "^2.3.8",
     "libphonenumber-js": "^1.13.15",
@@ -26,8 +27,10 @@
     "qrcode": "^1.5.4",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
+    "three": "^0.180.0",
+    "topojson-client": "^3.1.0",
     "vite": "^8.3.0",
-    "three": "^0.180.0"
+    "world-atlas": "^2.0.2"
   },
   "devDependencies": {
     "@types/node": "^22.14.0",
