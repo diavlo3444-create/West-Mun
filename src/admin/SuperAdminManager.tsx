@@ -62,6 +62,7 @@ export const SuperAdminManager: React.FC<SuperAdminManagerProps> = ({
   session,
   isSuperAdmin,
 }) => {
+  const neonAuthEnabled = import.meta.env.VITE_AUTH_PROVIDER === 'neon';
   const [heads, setHeads] = useState<DepartmentHeadRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -177,11 +178,10 @@ export const SuperAdminManager: React.FC<SuperAdminManagerProps> = ({
     setRefreshing(true);
 
     try {
-      const { ok, data } = await safeJsonFetch('/api/super-admin', {
-        headers: {
-          Authorization: `Bearer ${session.access_token}`,
-        },
-      });
+      const { ok, data } = await safeJsonFetch(
+        neonAuthEnabled ? '/api/neon-auth?action=heads' : '/api/super-admin',
+        { headers: { Authorization: `Bearer ${session.access_token}` } },
+      );
 
       if (ok && data?.heads) {
         setHeads(data.heads);
@@ -194,7 +194,7 @@ export const SuperAdminManager: React.FC<SuperAdminManagerProps> = ({
       setLoading(false);
       setRefreshing(false);
     }
-  }, [isAuthorizedCaller, session, currentUserEmail]);
+  }, [isAuthorizedCaller, session, currentUserEmail, neonAuthEnabled]);
 
   useEffect(() => {
     if (isAuthorizedCaller) {
@@ -230,9 +230,16 @@ export const SuperAdminManager: React.FC<SuperAdminManagerProps> = ({
     const sec = isGenderSeparated(formDept) ? formSection : null;
     const isInvite = authMethod === 'invite';
     const cleanPassword = isInvite ? '' : formPassword.trim();
+    if (neonAuthEnabled && isInvite) {
+      setFormError('Neon staging currently uses administrator-set passwords. Select “Set Password” and provide a temporary password of at least 12 characters.');
+      setCreating(false);
+      return;
+    }
 
     try {
-      const { ok, data: result } = await safeJsonFetch('/api/super-admin', {
+      const { ok, data: result } = await safeJsonFetch(
+        neonAuthEnabled ? '/api/neon-auth?action=accounts' : '/api/super-admin',
+        {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -241,11 +248,10 @@ export const SuperAdminManager: React.FC<SuperAdminManagerProps> = ({
         body: JSON.stringify({
           fullName: cleanName,
           email: cleanEmail,
-          password: cleanPassword,
-          inviteOnly: isInvite,
-          department: formDept,
-          section: sec,
-          active: formActive,
+          ...(neonAuthEnabled
+            ? { displayName: cleanName, role: 'department_head', department: formDept, section: sec, active: formActive }
+            : { password: cleanPassword, inviteOnly: isInvite, department: formDept, section: sec, active: formActive }),
+          ...(neonAuthEnabled ? { password: cleanPassword } : { fullName: cleanName }),
         }),
       });
 
@@ -365,17 +371,18 @@ export const SuperAdminManager: React.FC<SuperAdminManagerProps> = ({
     const sec = isGenderSeparated(editDept) ? editSection : null;
 
     try {
-      const { ok, data: result } = await safeJsonFetch(`/api/super-admin?action=update&id=${headId}`, {
-        method: 'PATCH',
+      const { ok, data: result } = await safeJsonFetch(
+        neonAuthEnabled ? '/api/neon-auth?action=account-update' : `/api/super-admin?action=update&id=${headId}`,
+        {
+        method: neonAuthEnabled ? 'POST' : 'PATCH',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${session.access_token}`,
         },
         body: JSON.stringify({
-          fullName: editName,
-          department: editDept,
-          section: sec,
-          active: editActive,
+          ...(neonAuthEnabled
+            ? { id: headId, displayName: editName, department: editDept, section: sec, active: editActive }
+            : { fullName: editName, department: editDept, section: sec, active: editActive }),
         }),
       });
 
@@ -400,15 +407,15 @@ export const SuperAdminManager: React.FC<SuperAdminManagerProps> = ({
     const newStatus = !head.active;
 
     try {
-      const { ok, data: result } = await safeJsonFetch(`/api/super-admin?action=update&id=${headId}`, {
-        method: 'PATCH',
+      const { ok, data: result } = await safeJsonFetch(
+        neonAuthEnabled ? '/api/neon-auth?action=account-update' : `/api/super-admin?action=update&id=${headId}`,
+        {
+        method: neonAuthEnabled ? 'POST' : 'PATCH',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${session.access_token}`,
         },
-        body: JSON.stringify({
-          active: newStatus,
-        }),
+        body: JSON.stringify(neonAuthEnabled ? { id: headId, active: newStatus } : { active: newStatus }),
       });
 
       if (!ok) {
@@ -431,17 +438,17 @@ export const SuperAdminManager: React.FC<SuperAdminManagerProps> = ({
     const headId = resetTarget.id || resetTarget.user_id;
 
     try {
-      const { ok, data: result } = await safeJsonFetch(`/api/super-admin?action=reset-password&id=${headId}`, {
+      const { ok, data: result } = await safeJsonFetch(
+        neonAuthEnabled ? '/api/neon-auth?action=account-update' : `/api/super-admin?action=reset-password&id=${headId}`,
+        {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${session.access_token}`,
         },
-        body: JSON.stringify({
-          newPassword: newPassword || undefined,
-          generateLink: !newPassword,
-          email: resetTarget.email,
-        }),
+        body: JSON.stringify(neonAuthEnabled
+          ? { id: headId, password: newPassword }
+          : { newPassword: newPassword || undefined, generateLink: !newPassword, email: resetTarget.email }),
       });
 
       if (!ok) {
@@ -541,11 +548,15 @@ export const SuperAdminManager: React.FC<SuperAdminManagerProps> = ({
     const headId = deletingHead.id || deletingHead.user_id;
 
     try {
-      const { ok, data: result } = await safeJsonFetch(`/api/super-admin?action=delete&id=${headId}`, {
-        method: 'DELETE',
+      const { ok, data: result } = await safeJsonFetch(
+        neonAuthEnabled ? '/api/neon-auth?action=account-delete' : `/api/super-admin?action=delete&id=${headId}`,
+        {
+        method: neonAuthEnabled ? 'POST' : 'DELETE',
         headers: {
+          'Content-Type': 'application/json',
           Authorization: `Bearer ${session.access_token}`,
         },
+        ...(neonAuthEnabled ? { body: JSON.stringify({ id: headId }) } : {}),
       });
 
       if (!ok) {
