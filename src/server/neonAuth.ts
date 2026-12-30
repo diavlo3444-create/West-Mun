@@ -112,6 +112,29 @@ export async function handleNeonAuth(req: any, res: any) {
       return respond(res, 201, { success: true, account: safeAccount(created[0] as Account) });
     }
 
+    if (action === 'public-table' && method === 'GET') {
+      const table = url.searchParams.get('table') || '';
+      const publicQueries: Record<string, () => Promise<any[]>> = {
+        announcements: () => sql`SELECT * FROM public.announcements`,
+        committees: () => sql`SELECT * FROM public.committees`,
+        documents: () => sql`SELECT * FROM public.documents`,
+        faq: () => sql`SELECT * FROM public.faq`,
+        schedule_days: () => sql`SELECT * FROM public.schedule_days`,
+        schedule_sessions: () => sql`SELECT * FROM public.schedule_sessions`,
+        secretariat: () => sql`SELECT * FROM public.secretariat`,
+        sponsors: () => sql`SELECT * FROM public.sponsors`,
+      };
+      const query = publicQueries[table];
+      if (!query) return respond(res, 400, { success: false, error: 'This table is not publicly readable.' });
+      const rows = await query();
+      return respond(res, 200, { success: true, rows });
+    }
+
+    if (action === 'public-settings' && method === 'GET') {
+      const rows = await sql`SELECT key, value FROM public.settings`;
+      return respond(res, 200, { success: true, rows });
+    }
+
     if (action === 'login' && method === 'POST') {
       const body = await parseBody(req);
       const email = String(body.email || '').trim().toLowerCase();
