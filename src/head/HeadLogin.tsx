@@ -204,6 +204,7 @@ export const HeadLogin: React.FC<HeadLoginProps> = ({ onSuccess, authError }) =>
       headName?: string;
       department: DepartmentKey;
       section: SectionKey | null;
+      mustChangePassword?: boolean;
     }
   ) => {
     // Reset unlock session key so fresh login displays the cinematic unlock sequence
