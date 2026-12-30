@@ -28,4 +28,22 @@ This folder records the Neon staging schema and migration notes. The production 
 - Recreate admin/head accounts, then run the existing application test suite against Neon staging.
 - Production environment variables and deployment must only be changed after the staging build and end-to-end checks pass.
 
+## Application conversion progress
+
+- Added a Neon serverless database driver and a server-side authentication endpoint at `/api/neon-auth`.
+- The endpoint supports password login, session verification, logout, and a guarded first-super-admin bootstrap. Passwords use salted scrypt; session tokens are stored as SHA-256 hashes.
+- Added a department-head login/session path behind the build-time flag `VITE_AUTH_PROVIDER=neon`. Existing Supabase authentication remains available when that flag is not enabled.
+- Configured `DATABASE_URL`, `VITE_AUTH_PROVIDER=neon`, and `NEON_BOOTSTRAP_SECRET` for the `neon-migration` Vercel preview branch only. No production environment variables were changed.
+- A preview deployment has successfully reached READY. This verifies the current build, not the complete application cutover or live account flow.
+
+### Initial administrator bootstrap
+The first super-admin is not pre-created and no default password is used. The one-time bootstrap endpoint requires the preview-only `NEON_BOOTSTRAP_SECRET`, a valid email, display name, and a password of at least 12 characters. It refuses to create a second super-admin. Keep this secret private and rotate/remove it after the first account is created.
+
+### Remaining application work
+- Migrate the admin login, admin account manager, super-admin APIs, QR scanner, department workspace, EB operations, CMS, registration, and all remaining direct Supabase data access.
+- Port Supabase triggers/functions and re-establish equivalent server-side authorization for every role.
+- Decide and test file storage, Gmail OAuth reconnection, QR pass regeneration, and invitations.
+- Test every dashboard workflow against staging, including negative permission tests and data integrity checks.
+- Only after all staging tests pass should a separate, explicitly approved production cutover be planned.
+
 **Do not point production at Neon yet.** The schema and operational data are staged; application cutover is not complete.
