@@ -15,12 +15,26 @@ export const InquiriesManager: React.FC = () => {
   const [notes, setNotes] = useState<Record<string, string>>({});
 
   const load = useCallback(async () => {
-    if (!supabase) return;
     setLoading(true);
     setError('');
-    const { data, error: err } = await supabase.from('inquiries').select('*').order('created_at', { ascending: false });
-    if (err) setError(explainError(err));
-    const list = (data as Row[]) ?? [];
+    let list: Row[] = [];
+    if (import.meta.env.VITE_AUTH_PROVIDER === 'neon') {
+      const token = sessionStorage.getItem('westmun_admin_session');
+      try {
+        const response = await fetch('/api/neon-auth?action=admin-table&table=inquiries', {
+          headers: { Authorization: `Bearer ${token || ''}` },
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !Array.isArray(result.rows)) throw new Error(result.error || 'Could not load inquiries.');
+        list = result.rows as Row[];
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Could not load inquiries.');
+      }
+    } else if (supabase) {
+      const { data, error: err } = await supabase.from('inquiries').select('*').order('created_at', { ascending: false });
+      if (err) setError(explainError(err));
+      list = (data as Row[]) ?? [];
+    }
     setRows(list);
     setNotes(Object.fromEntries(list.map((r) => [r.id, r.admin_notes ?? ''])));
     setLoading(false);
@@ -37,17 +51,46 @@ export const InquiriesManager: React.FC = () => {
   }, [rows, search, fStatus]);
 
   const patch = async (id: string, values: Row) => {
-    if (!supabase) return;
-    const { data, error: err } = await supabase.from('inquiries').update(values).eq('id', id).select('id');
-    if (err || !data || data.length === 0) return setError(err ? explainError(err) : 'Not saved. You may not be signed in as an organiser.');
+    if (import.meta.env.VITE_AUTH_PROVIDER === 'neon') {
+      const token = sessionStorage.getItem('westmun_admin_session');
+      try {
+        const response = await fetch('/api/neon-auth?action=admin-table&table=inquiries', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token || ''}` },
+          body: JSON.stringify({ id, payload: values }),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.success) return setError(result.error || 'Inquiry update failed.');
+      } catch {
+        return setError('Could not connect to the inquiry service.');
+      }
+    } else {
+      if (!supabase) return;
+      const { data, error: err } = await supabase.from('inquiries').update(values).eq('id', id).select('id');
+      if (err || !data || data.length === 0) return setError(err ? explainError(err) : 'Not saved. You may not be signed in as an organiser.');
+    }
     setError('');
     load();
   };
   const remove = async (r: Row) => {
-    if (!supabase) return;
     if (!window.confirm(`Permanently delete the message from ${r.name}?`)) return;
-    const { data, error: err } = await supabase.from('inquiries').delete().eq('id', r.id).select('id');
-    if (err || !data || data.length === 0) return setError(err ? explainError(err) : 'Not deleted.');
+    if (import.meta.env.VITE_AUTH_PROVIDER === 'neon') {
+      const token = sessionStorage.getItem('westmun_admin_session');
+      try {
+        const response = await fetch(`/api/neon-auth?action=admin-table&table=inquiries&id=${encodeURIComponent(String(r.id))}`, {
+          method: 'DELETE',
+          headers: { Authorization: `Bearer ${token || ''}` },
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.success) return setError(result.error || 'Inquiry could not be deleted.');
+      } catch {
+        return setError('Could not connect to the inquiry service.');
+      }
+    } else {
+      if (!supabase) return;
+      const { data, error: err } = await supabase.from('inquiries').delete().eq('id', r.id).select('id');
+      if (err || !data || data.length === 0) return setError(err ? explainError(err) : 'Not deleted.');
+    }
     load();
   };
   const exportCsv = () => {
