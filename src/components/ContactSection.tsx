@@ -81,24 +81,42 @@ export const ContactSection: React.FC = React.memo(() => {
         setSent(true);
         return;
       }
-      if (!supabase) {
-        throw new Error('Messages are not available right now. Please try again later.');
-      }
-      const { error } = await supabase.from('inquiries').insert({
-        name: formData.name.trim(),
-        email: formData.email.trim().toLowerCase(),
-        subject: formData.subject.trim(),
-        message: formData.message.trim(),
-        consent_version: settings.legal_version || 'unknown',
-      });
-      if (error) {
-        if (error.message?.includes('rate_limited')) {
-          throw new Error('Many messages are arriving right now. Please wait a minute and try again.');
+      if (import.meta.env.VITE_AUTH_PROVIDER === 'neon') {
+        const response = await fetch('/api/neon-auth?action=public-inquiry', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: formData.name.trim(),
+            email: formData.email.trim().toLowerCase(),
+            subject: formData.subject.trim(),
+            message: formData.message.trim(),
+            consentVersion: settings.legal_version || 'unknown',
+          }),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.success) {
+          throw new Error(result.error || 'We could not send your message. Please try again later.');
         }
-        if (error.code === '23514') {
-          throw new Error('Some details are not valid. Please check your email address and message length.');
+      } else {
+        if (!supabase) {
+          throw new Error('Messages are not available right now. Please try again later.');
         }
-        throw new Error('We could not send your message. Please try again later.');
+        const { error } = await supabase.from('inquiries').insert({
+          name: formData.name.trim(),
+          email: formData.email.trim().toLowerCase(),
+          subject: formData.subject.trim(),
+          message: formData.message.trim(),
+          consent_version: settings.legal_version || 'unknown',
+        });
+        if (error) {
+          if (error.message?.includes('rate_limited')) {
+            throw new Error('Many messages are arriving right now. Please wait a minute and try again.');
+          }
+          if (error.code === '23514') {
+            throw new Error('Some details are not valid. Please check your email address and message length.');
+          }
+          throw new Error('We could not send your message. Please try again later.');
+        }
       }
       setSent(true);
     } catch (err: unknown) {
