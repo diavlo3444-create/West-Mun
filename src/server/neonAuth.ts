@@ -669,6 +669,26 @@ export async function handleNeonAuth(req: any, res: any) {
       return respond(res, 200, { success: true });
     }
 
+    if (action === 'change-password' && method === 'POST') {
+      if (!authenticated) return respond(res, 401, { success: false, error: 'Authentication required.' });
+      const body = await parseBody(req);
+      const currentPassword = String(body.currentPassword || '');
+      const newPassword = String(body.newPassword || '');
+      if (!verifyPassword(currentPassword, authenticated.password_hash, authenticated.password_salt)) {
+        return respond(res, 400, { success: false, error: 'Current password is incorrect.' });
+      }
+      if (newPassword.length < PASSWORD_MIN_LENGTH || newPassword.length > 1024 || newPassword === currentPassword) {
+        return respond(res, 400, { success: false, error: 'Choose a different password of at least 12 characters.' });
+      }
+      const salt = crypto.randomBytes(16).toString('hex');
+      const passwordHash = crypto.scryptSync(newPassword, salt, 64).toString('hex');
+      await sql`UPDATE public.wm_accounts SET password_hash = ${passwordHash}, password_salt = ${salt},
+        must_change_password = false, updated_at = now() WHERE id = ${authenticated.id}::uuid`;
+      await sql`UPDATE public.wm_auth_sessions SET revoked_at = now()
+        WHERE account_id = ${authenticated.id}::uuid AND token_hash <> ${tokenHash} AND revoked_at IS NULL`;
+      return respond(res, 200, { success: true });
+    }
+
     if (action === 'logout' && method === 'POST') {
       await sql`UPDATE public.wm_auth_sessions SET revoked_at = now()
         WHERE token_hash = ${tokenHash} AND revoked_at IS NULL`;
