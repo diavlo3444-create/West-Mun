@@ -332,6 +332,27 @@ export async function handleNeonAuth(req: any, res: any) {
       return respond(res, 200, { success: true, data: { delegates, teamRegistrations: teams, settings } });
     }
 
+    if (action === 'settings-bulk' && method === 'POST') {
+      if (!authenticated || !['admin', 'super_admin'].includes(authenticated.role)) {
+        return respond(res, 403, { success: false, error: 'Administrator permissions are required.' });
+      }
+      const body = await parseBody(req);
+      const settings = Array.isArray(body.settings) ? body.settings : [];
+      if (settings.length < 1 || settings.length > 300 ||
+          settings.some((item: any) => !item || typeof item.key !== 'string' ||
+            !item.key.trim() || item.key.length > 160 ||
+            String(item.value ?? '').length > 20000)) {
+        return respond(res, 400, { success: false, error: 'Invalid settings payload.' });
+      }
+      for (const item of settings) {
+        const key = item.key.trim();
+        const value = String(item.value ?? '');
+        await sql`INSERT INTO public.settings (key, value) VALUES (${key}, ${value})
+          ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`;
+      }
+      return respond(res, 200, { success: true, saved: settings.length });
+    }
+
     if (action === 'setting' && method === 'POST') {
       if (!authenticated || !['admin', 'super_admin'].includes(authenticated.role)) {
         return respond(res, 403, { success: false, error: 'Administrator permissions are required.' });
