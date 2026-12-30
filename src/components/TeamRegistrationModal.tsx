@@ -604,8 +604,29 @@ export const TeamRegistrationModal: React.FC<TeamRegistrationModalProps> = ({
     };
 
     let submissionSuccess = false;
+    const neonAuthEnabled = import.meta.env.VITE_AUTH_PROVIDER === 'neon';
 
-    if (supabase) {
+    if (neonAuthEnabled) {
+      try {
+        const response = await fetch('/api/neon-auth?action=public-team-registration', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(fullPayload),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (response.ok && result.success) {
+          submissionSuccess = true;
+        } else {
+          setSubmitError(result.error || 'Could not submit application. Please verify your details and try again.');
+          setBusy(false);
+          return;
+        }
+      } catch {
+        setSubmitError('Could not connect to the application service. Please try again.');
+        setBusy(false);
+        return;
+      }
+    } else if (supabase) {
       let { error } = await supabase.from('team_registrations').insert(fullPayload);
 
       // Resilient fallback if table does not have newly added or specific columns
