@@ -320,6 +320,49 @@ export async function handleNeonAuth(req: any, res: any) {
         AND s.expires_at > now() AND a.active = true LIMIT 1`;
     const authenticated = authenticatedRows[0] as Account | undefined;
 
+    if (action === 'admin-table' && ['GET', 'PATCH', 'DELETE'].includes(method)) {
+      if (!authenticated || !['admin', 'super_admin'].includes(authenticated.role)) {
+        return respond(res, 403, { success: false, error: 'Administrator permissions are required.' });
+      }
+      const schemas: Record<string, string[]> = {
+        inquiries: ['status', 'admin_notes'],
+        delegates: ['status', 'admin_notes', 'payment_status', 'fee_amount'],
+        team_registrations: ['status', 'admin_notes', 'admin_finalized_at', 'admin_finalized_by'],
+        wm_staffing_decisions: ['admin_decision', 'admin_notes', 'admin_user_id', 'admin_reviewed_at', 'updated_at'],
+      };
+      const table = url.searchParams.get('table') || '';
+      const columns = schemas[table];
+      if (!columns) return respond(res, 400, { success: false, error: 'Unsupported administrative table.' });
+      const query = (sql as any).query;
+      if (typeof query !== 'function') throw new Error('Neon parameterized query support is unavailable.');
+      if (method === 'GET') {
+        const rows = await query.call(sql, `SELECT * FROM public."${table}" ORDER BY created_at DESC NULLS LAST`, []);
+        return respond(res, 200, { success: true, rows });
+      }
+      const body = await parseBody(req);
+      const id = String(body.id || url.searchParams.get('id') || '');
+      if (!/^[0-9a-f-]{36}$/i.test(id)) return respond(res, 400, { success: false, error: 'A valid record ID is required.' });
+      if (method === 'PATCH') {
+        const payload = body.payload && typeof body.payload === 'object' ? body.payload : {};
+        const entries = Object.entries(payload).filter(([key, value]) =>
+          columns.includes(key) && value !== undefined
+        );
+        if (!entries.length) return respond(res, 400, { success: false, error: 'No valid record fields were provided.' });
+        const sets = entries.map(([key], index) => `"${key}" = ${index + 1}`).join(', ');
+        const values = entries.map(([, value]) => value);
+        values.push(id);
+        const rows = await query.call(sql, `UPDATE public."${table}" SET ${sets} WHERE id = ${values.length}::uuid RETURNING id`, values);
+        if (!rows?.length) return respond(res, 404, { success: false, error: 'Record not found.' });
+        return respond(res, 200, { success: true, row: rows[0] });
+      }
+      if (table !== 'inquiries' && authenticated.role !== 'super_admin') {
+        return respond(res, 403, { success: false, error: 'Only a super administrator can delete applications.' });
+      }
+      const rows = await query.call(sql, `DELETE FROM public."${table}" WHERE id = $1::uuid RETURNING id`, [id]);
+      if (!rows?.length) return respond(res, 404, { success: false, error: 'Record not found.' });
+      return respond(res, 200, { success: true, row: rows[0] });
+    }
+
     if (action === 'cms-table' && ['GET', 'POST', 'PATCH', 'DELETE'].includes(method)) {
       if (!authenticated || !['admin', 'super_admin'].includes(authenticated.role)) {
         return respond(res, 403, { success: false, error: 'Administrator permissions are required.' });
