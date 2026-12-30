@@ -181,7 +181,7 @@ export async function handleNeonAuth(req: any, res: any) {
       const body = await parseBody(req);
       const clean = (value: unknown, max: number) =>
         typeof value === 'string'
-          ? value.trim().replace(/[\\u0000-\\u001F\\u007F]/g, '').slice(0, max)
+          ? value.trim().replace(/[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F]/g, '').slice(0, max)
           : '';
       const fullName = clean(body.full_name || body.fullName, 100);
       const email = clean(body.email, 120).toLowerCase();
