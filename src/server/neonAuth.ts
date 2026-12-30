@@ -135,6 +135,48 @@ export async function handleNeonAuth(req: any, res: any) {
       return respond(res, 200, { success: true, rows });
     }
 
+    if (action === 'public-registration' && method === 'POST') {
+      const body = await parseBody(req);
+      const clean = (value: unknown, max: number) =>
+        typeof value === 'string'
+          ? value.trim().replace(/[\\u0000-\\u001F\\u007F]/g, '').slice(0, max)
+          : '';
+      const fullName = clean(body.fullName, 100);
+      const email = clean(body.email, 120).toLowerCase();
+      const institution = clean(body.institution, 150);
+      const tier = String(body.tier || 'regular');
+      const delegationType = String(body.delegationType || 'single_delegate');
+      const consentVersion = clean(body.consentVersion, 40);
+      if (fullName.length < 2 || !/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,64}$/.test(email) ||
+          institution.length < 2 || !['early_bird', 'regular'].includes(tier) ||
+          !['single_delegate', 'school_delegation'].includes(delegationType) ||
+          body.ageConfirmed !== true || consentVersion.length < 1) {
+        return respond(res, 400, { success: false, error: 'Please check your details, age confirmation, and consent.' });
+      }
+      const existing = await sql`SELECT id FROM public.delegates WHERE lower(email) = ${email} LIMIT 1`;
+      if (existing.length) return respond(res, 409, { success: false, error: 'A delegate registration already exists for this email address.' });
+      const forwarded = String(req.headers?.['x-forwarded-for'] || req.headers?.['x-real-ip'] || 'unknown').split(',')[0].trim();
+      const identity = crypto.createHash('sha256')
+        .update(`${forwarded}| ${email} | ${process.env.RATE_LIMIT_SECRET || 'westmun-public'}`)
+        .digest('hex');
+      const limits = await sql`INSERT INTO public.wm_public_rate_limits (scope, identifier_hash, window_started_at, request_count)
+        VALUES ('delegate', ${identity}, now(), 1)
+        ON CONFLICT (scope, identifier_hash) DO UPDATE SET
+          request_count = CASE WHEN public.wm_public_rate_limits.window_started_at < now() - interval '1 hour'
+            THEN 1 ELSE public.wm_public_rate_limits.request_count + 1 END,
+          window_started_at = CASE WHEN public.wm_public_rate_limits.window_started_at < now() - interval '1 hour'
+            THEN now() ELSE public.wm_public_rate_limits.window_started_at END
+        RETURNING request_count`;
+      if (Number(limits[0]?.request_count || 0) > 3) {
+        return respond(res, 429, { success: false, error: 'Too many registration attempts. Please wait before trying again.' });
+      }
+      const rows = await sql`INSERT INTO public.delegates
+        (full_name, email, institution, tier, delegation_type, age_confirmed, consent_version)
+        VALUES (${fullName}, ${email}, ${institution}, ${tier}, ${delegationType}, true, ${consentVersion})
+        RETURNING id, full_name, email, institution, tier, delegation_type, status, created_at`;
+      return respond(res, 201, { success: true, message: 'Your registration has been received.', data: rows[0] });
+    }
+
     if (action === 'public-inquiry' && method === 'POST') {
       const body = await parseBody(req);
       const clean = (value: unknown, max: number) =>
