@@ -320,6 +320,62 @@ export async function handleNeonAuth(req: any, res: any) {
         AND s.expires_at > now() AND a.active = true LIMIT 1`;
     const authenticated = authenticatedRows[0] as Account | undefined;
 
+    if (action === 'cms-table' && ['GET', 'POST', 'PATCH', 'DELETE'].includes(method)) {
+      if (!authenticated || !['admin', 'super_admin'].includes(authenticated.role)) {
+        return respond(res, 403, { success: false, error: 'Administrator permissions are required.' });
+      }
+      const schemas: Record<string, string[]> = {
+        announcements: ['title', 'body', 'published_at', 'pinned', 'published', 'sort_order'],
+        secretariat: ['role', 'name', 'department', 'bio', 'image_url', 'image_position', 'confirmed', 'published', 'sort_order'],
+        committees: ['name', 'type', 'topic', 'chair', 'level', 'description', 'published', 'sort_order'],
+        schedule_days: ['title', 'date_text', 'published', 'sort_order'],
+        schedule_sessions: ['day_id', 'title', 'time_text', 'location', 'description', 'published', 'sort_order'],
+        faq: ['question', 'answer', 'published', 'sort_order'],
+        documents: ['title', 'category', 'description', 'file_url', 'published', 'sort_order'],
+        sponsors: ['name', 'tier', 'logo_url', 'website_url', 'description', 'published', 'sort_order'],
+      };
+      const table = url.searchParams.get('table') || '';
+      const columns = schemas[table];
+      if (!columns) return respond(res, 400, { success: false, error: 'Unsupported CMS table.' });
+      const query = (sql as any).query;
+      if (typeof query !== 'function') throw new Error('Neon parameterized query support is unavailable.');
+      if (method === 'GET') {
+        const rows = await query.call(sql, `SELECT * FROM public."${table}" ORDER BY created_at DESC NULLS LAST`, []);
+        return respond(res, 200, { success: true, rows });
+      }
+      const body = await parseBody(req);
+      if (method === 'POST') {
+        const payload = body.payload && typeof body.payload === 'object' ? body.payload : {};
+        const entries = Object.entries(payload).filter(([key, value]) =>
+          columns.includes(key) && value !== undefined && value !== null
+        );
+        if (!entries.length) return respond(res, 400, { success: false, error: 'No valid CMS fields were provided.' });
+        const names = entries.map(([key]) => `"${key}"`).join(', ');
+        const placeholders = entries.map((_, index) => `${index + 1}`).join(', ');
+        const values = entries.map(([, value]) => value);
+        const rows = await query.call(sql, `INSERT INTO public."${table}" (${names}) VALUES (${placeholders}) RETURNING *`, values);
+        return respond(res, 201, { success: true, row: rows?.[0] || null });
+      }
+      const id = String(body.id || url.searchParams.get('id') || '');
+      if (!/^[0-9a-f-]{36}$/i.test(id)) return respond(res, 400, { success: false, error: 'A valid row ID is required.' });
+      if (method === 'PATCH') {
+        const payload = body.payload && typeof body.payload === 'object' ? body.payload : {};
+        const entries = Object.entries(payload).filter(([key, value]) =>
+          columns.includes(key) && value !== undefined
+        );
+        if (!entries.length) return respond(res, 400, { success: false, error: 'No valid CMS fields were provided.' });
+        const sets = entries.map(([key], index) => `"${key}" = ${index + 1}`).join(', ');
+        const values = entries.map(([, value]) => value);
+        values.push(id);
+        const rows = await query.call(sql, `UPDATE public."${table}" SET ${sets} WHERE id = ${values.length}::uuid RETURNING id`, values);
+        if (!rows?.length) return respond(res, 404, { success: false, error: 'CMS record not found.' });
+        return respond(res, 200, { success: true, row: rows[0] });
+      }
+      const rows = await query.call(sql, `DELETE FROM public."${table}" WHERE id = $1::uuid RETURNING id`, [id]);
+      if (!rows?.length) return respond(res, 404, { success: false, error: 'CMS record not found.' });
+      return respond(res, 200, { success: true, row: rows[0] });
+    }
+
     if (action === 'dashboard-data' && method === 'GET') {
       if (!authenticated || !['admin', 'super_admin'].includes(authenticated.role)) {
         return respond(res, 403, { success: false, error: 'Administrator permissions are required.' });
