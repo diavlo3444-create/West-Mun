@@ -135,6 +135,46 @@ export async function handleNeonAuth(req: any, res: any) {
       return respond(res, 200, { success: true, rows });
     }
 
+    if (action === 'public-inquiry' && method === 'POST') {
+      const body = await parseBody(req);
+      const clean = (value: unknown, max: number) =>
+        typeof value === 'string'
+          ? value.trim().replace(/[\\u0000-\\u001F\\u007F]/g, '').slice(0, max)
+          : '';
+      const name = clean(body.name, 100);
+      const email = clean(body.email, 120).toLowerCase();
+      const subject = clean(body.subject, 150);
+      const message = clean(body.message, 3000);
+      const consentVersion = clean(body.consentVersion, 80);
+      if (name.length < 2 || !/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,64}$/.test(email) ||
+          subject.length < 3 || message.length < 10 || !consentVersion) {
+        return respond(res, 400, { success: false, error: 'Please check your name, email, subject, message, and consent.' });
+      }
+      const forwarded = String(req.headers?.['x-forwarded-for'] || req.headers?.['x-real-ip'] || 'unknown').split(',')[0].trim();
+      const identity = crypto.createHash('sha256')
+        .update(`${forwarded}| ${email} | ${process.env.RATE_LIMIT_SECRET || 'westmun-public'}`)
+        .digest('hex');
+      const limits = await sql`INSERT INTO public.wm_public_rate_limits (scope, identifier_hash, window_started_at, request_count)
+        VALUES ('inquiry', ${identity}, now(), 1)
+        ON CONFLICT (scope, identifier_hash) DO UPDATE SET
+          request_count = CASE WHEN public.wm_public_rate_limits.window_started_at < now() - interval '1 hour'
+            THEN 1 ELSE public.wm_public_rate_limits.request_count + 1 END,
+          window_started_at = CASE WHEN public.wm_public_rate_limits.window_started_at < now() - interval '1 hour'
+            THEN now() ELSE public.wm_public_rate_limits.window_started_at END
+        RETURNING request_count`;
+      if (Number(limits[0]?.request_count || 0) > 5) {
+        return respond(res, 429, { success: false, error: 'Too many inquiries. Please wait before sending another message.' });
+      }
+      const rows = await sql`INSERT INTO public.inquiries (name, email, subject, message, consent_version)
+        VALUES (${name}, ${email}, ${subject}, ${message}, ${consentVersion})
+        RETURNING id, created_at`;
+      return respond(res, 201, {
+        success: true,
+        message: 'Your inquiry has been sent to the Secretariat.',
+        data: rows[0],
+      });
+    }
+
     if (action === 'login' && method === 'POST') {
       const body = await parseBody(req);
       const email = String(body.email || '').trim().toLowerCase();
