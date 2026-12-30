@@ -63,6 +63,7 @@ export const AdminAccountsManager: React.FC<AdminAccountsManagerProps> = ({
   session,
   isSuperAdmin,
 }) => {
+  const neonAuthEnabled = import.meta.env.VITE_AUTH_PROVIDER === 'neon';
   const [admins, setAdmins] = useState<AdminRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -109,7 +110,7 @@ export const AdminAccountsManager: React.FC<AdminAccountsManagerProps> = ({
     setRefreshing(true);
 
     try {
-      const response = await fetch('/api/super-admin?scope=admins', {
+      const response = await fetch(neonAuthEnabled ? '/api/neon-auth?action=accounts' : '/api/super-admin?scope=admins', {
         headers: {
           Authorization: `Bearer ${session.access_token}`,
           Accept: 'application/json',
@@ -118,8 +119,18 @@ export const AdminAccountsManager: React.FC<AdminAccountsManagerProps> = ({
 
       const data = await response.json().catch(() => ({}));
 
-      if (response.ok && data?.success && Array.isArray(data.admins)) {
-        setAdmins(data.admins);
+      if (response.ok && data?.success && (Array.isArray(data.admins) || Array.isArray(data.accounts))) {
+        const records = neonAuthEnabled ? data.accounts : data.admins;
+        setAdmins(records.map((row: any) => ({
+          user_id: row.id || row.user_id,
+          email: row.email,
+          full_name: row.display_name || row.full_name || '',
+          role: row.role,
+          active: row.active,
+          created_at: row.created_at,
+          updated_at: row.updated_at,
+          last_sign_in_at: row.last_login_at || row.last_sign_in_at || null,
+        })));
       } else {
         setNotice({
           tone: 'error',
@@ -135,7 +146,7 @@ export const AdminAccountsManager: React.FC<AdminAccountsManagerProps> = ({
       setLoading(false);
       setRefreshing(false);
     }
-  }, [session?.access_token]);
+  }, [session?.access_token, neonAuthEnabled]);
 
   useEffect(() => {
     if (isSuperAdmin) {
@@ -198,8 +209,8 @@ export const AdminAccountsManager: React.FC<AdminAccountsManagerProps> = ({
       return;
     }
 
-    if (cleanPassword.length < 8) {
-      setFormError('Password must be at least 8 characters long.');
+    if (cleanPassword.length < (neonAuthEnabled ? 12 : 8)) {
+      setFormError(neonAuthEnabled ? 'Password must be at least 12 characters long.' : 'Password must be at least 8 characters long.');
       return;
     }
 
@@ -216,18 +227,19 @@ export const AdminAccountsManager: React.FC<AdminAccountsManagerProps> = ({
     setCreating(true);
 
     try {
-      const response = await fetch('/api/super-admin?scope=admins', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${session.access_token}`,
+      const response = await fetch(
+        neonAuthEnabled ? '/api/neon-auth?action=accounts' : '/api/super-admin?scope=admins',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${session.access_token}`,
+          },
+          body: JSON.stringify(neonAuthEnabled
+            ? { displayName: cleanName, email: cleanEmail, password: cleanPassword, role: 'admin' }
+            : { fullName: cleanName, email: cleanEmail, password: cleanPassword }),
         },
-        body: JSON.stringify({
-          fullName: cleanName,
-          email: cleanEmail,
-          password: cleanPassword,
-        }),
-      });
+      );
 
       const data = await response.json().catch(() => ({}));
 
@@ -268,14 +280,21 @@ export const AdminAccountsManager: React.FC<AdminAccountsManagerProps> = ({
     const nextState = !toggleTarget.active;
 
     try {
-      const response = await fetch(`/api/super-admin?scope=admins&id=${toggleTarget.user_id}`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${session.access_token}`,
+      const response = await fetch(
+        neonAuthEnabled
+          ? '/api/neon-auth?action=account-update'
+          : `/api/super-admin?scope=admins&id=${toggleTarget.user_id}`,
+        {
+          method: neonAuthEnabled ? 'POST' : 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${session.access_token}`,
+          },
+          body: JSON.stringify(neonAuthEnabled
+            ? { id: toggleTarget.user_id, active: nextState }
+            : { active: nextState }),
         },
-        body: JSON.stringify({ active: nextState }),
-      });
+      );
 
       const data = await response.json().catch(() => ({}));
 
@@ -312,12 +331,19 @@ export const AdminAccountsManager: React.FC<AdminAccountsManagerProps> = ({
     setDeleting(true);
 
     try {
-      const response = await fetch(`/api/super-admin?scope=admins&id=${deleteTarget.user_id}`, {
-        method: 'DELETE',
-        headers: {
-          Authorization: `Bearer ${session.access_token}`,
+      const response = await fetch(
+        neonAuthEnabled
+          ? '/api/neon-auth?action=account-delete'
+          : `/api/super-admin?scope=admins&id=${deleteTarget.user_id}`,
+        {
+          method: neonAuthEnabled ? 'POST' : 'DELETE',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${session.access_token}`,
+          },
+          ...(neonAuthEnabled ? { body: JSON.stringify({ id: deleteTarget.user_id }) } : {}),
         },
-      });
+      );
 
       const data = await response.json().catch(() => ({}));
 
