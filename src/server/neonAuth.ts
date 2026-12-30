@@ -88,8 +88,10 @@ export async function handleNeonAuth(req: any, res: any) {
       const body = await parseBody(req);
       const suppliedSecret = String(body.bootstrapSecret || '');
       const expectedSecret = process.env.NEON_BOOTSTRAP_SECRET || '';
-      if (!expectedSecret || suppliedSecret.length < 32 ||
-          !crypto.timingSafeEqual(Buffer.from(suppliedSecret), Buffer.from(expectedSecret))) {
+      const suppliedBuffer = Buffer.from(suppliedSecret);
+      const expectedBuffer = Buffer.from(expectedSecret);
+      if (!expectedSecret || suppliedBuffer.length !== expectedBuffer.length ||
+          suppliedBuffer.length < 32 || !crypto.timingSafeEqual(suppliedBuffer, expectedBuffer)) {
         return respond(res, 403, { success: false, error: 'Bootstrap authorization failed.' });
       }
       const existing = await sql`SELECT count(*)::int AS count FROM public.wm_accounts WHERE role = 'super_admin'`;
