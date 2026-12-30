@@ -232,6 +232,59 @@ export const HeadLogin: React.FC<HeadLoginProps> = ({ onSuccess, authError }) =>
 
     const cleanEmail = email.trim().toLowerCase();
 
+    const neonAuthEnabled = import.meta.env.VITE_AUTH_PROVIDER === 'neon';
+
+    // Neon migration preview: all credentials are checked against the staged
+    // wm_accounts table. No Supabase session is created.
+    if (neonAuthEnabled) {
+      try {
+        const response = await fetch('/api/neon-auth?action=login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: cleanEmail, password }),
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.success || !data.data?.token || !data.data?.account) {
+          setBusy(false);
+          setError(data.error || 'Email or password is incorrect.');
+          return;
+        }
+        const account = data.data.account;
+        if (account.role !== 'department_head' || !account.department) {
+          await fetch('/api/neon-auth?action=logout', {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${data.data.token}` },
+          }).catch(() => null);
+          setBusy(false);
+          setError('This account does not have department-head portal access.');
+          return;
+        }
+        sessionStorage.setItem('westmun_head_session', data.data.token);
+        const dept = account.department as DepartmentKey;
+        const sec = account.section as SectionKey | null;
+        const assignment: HeadAssignment = {
+          department: dept,
+          section: sec,
+          headName: account.displayName || null,
+          headEmail: account.email || cleanEmail,
+          roleTitle: getRoleTitle(dept, sec),
+        };
+        setBusy(false);
+        navigateToDashboard(assignment, {
+          id: account.id,
+          email: account.email,
+          headName: account.displayName,
+          department: dept,
+          section: sec,
+        });
+        return;
+      } catch {
+        setBusy(false);
+        setError('Could not reach the Neon authentication service. Please try again.');
+        return;
+      }
+    }
+
     // 1. Genuine Supabase Auth verification. There is NO fallback after a
     //    failed password check: a wrong password must always fail.
     if (supabase && supabaseConfigured) {
