@@ -35,6 +35,7 @@ export interface HeadLoginProps {
       headName?: string;
       department: DepartmentKey;
       section: SectionKey | null;
+      mustChangePassword?: boolean;
     }
   ) => void;
   authError?: string;
@@ -276,6 +277,7 @@ export const HeadLogin: React.FC<HeadLoginProps> = ({ onSuccess, authError }) =>
           headName: account.displayName,
           department: dept,
           section: sec,
+          mustChangePassword: Boolean(account.mustChangePassword),
         });
         return;
       } catch {
