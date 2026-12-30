@@ -243,9 +243,25 @@ export const RegistrationsManager: React.FC<RegistrationsManagerProps> = ({
     let current = true;
     setHeadRecommendation(null);
     setHeadRecommendationError(null);
-    if (!supabase || !activeItem || activeItem._type !== 'team') return () => { current = false; };
+    if (!activeItem || activeItem._type !== 'team') return () => { current = false; };
     (async () => {
       try {
+        if (import.meta.env.VITE_AUTH_PROVIDER === 'neon') {
+          const token = sessionStorage.getItem('westmun_admin_session');
+          const response = await fetch('/api/neon-auth?action=admin-table&table=wm_staffing_decisions', {
+            headers: { Authorization: `Bearer ${token || ''}` },
+          });
+          const result = await response.json().catch(() => ({}));
+          if (!current) return;
+          if (!response.ok || !Array.isArray(result.rows)) {
+            setHeadRecommendationError(result.error || 'Could not load the head recommendation.');
+            return;
+          }
+          const match = result.rows.find((row: any) => row.registration_id === activeItem.id);
+          if (match) setHeadRecommendation(match as any);
+          return;
+        }
+        if (!supabase) return;
         const { data, error } = await supabase
           .from('wm_staffing_decisions')
           .select('head_decision,head_notes,admin_decision')
@@ -256,7 +272,7 @@ export const RegistrationsManager: React.FC<RegistrationsManagerProps> = ({
           console.error('[WEST MUN] Could not load head recommendation:', error);
           setHeadRecommendationError(
             /row-level security|permission denied|policy/i.test(error.message || '')
-              ? 'The recommendation could not be read because of database permissions. Apply the staffing-decisions admin-read SQL migration in Supabase.'
+              ? 'The recommendation could not be read because of database permissions.'
               : error.message || 'Could not load the head recommendation. Refresh and try again.',
           );
           return;
@@ -490,45 +506,62 @@ export const RegistrationsManager: React.FC<RegistrationsManagerProps> = ({
   };
 
   const saveApplication = async (newStatus?: string) => {
-    if (!activeItem || !supabase) return;
+    if (!activeItem) return;
     const targetStatus = newStatus || draftStatus;
-    const table = activeItem._type === 'delegate' ? 'delegates' : 'team_registrations';
-
     setSaving(true);
     setModalNotice(null);
+    let saveError: string | null = null;
+    let decisionSyncError = false;
 
-    const { error: saveError } = await supabase
-      .from(table)
-      .update({
+    if (import.meta.env.VITE_AUTH_PROVIDER === 'neon') {
+      const token = sessionStorage.getItem('westmun_admin_session');
+      try {
+        const response = await fetch('/api/neon-auth?action=application-update', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token || ''}` },
+          body: JSON.stringify({
+            id: activeItem.id,
+            type: activeItem._type,
+            status: targetStatus,
+            adminNotes: draftNotes.trim(),
+          }),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.success) saveError = result.error || 'Application could not be updated.';
+        decisionSyncError = Boolean(result.decisionSyncError);
+      } catch {
+        saveError = 'Could not connect to the Neon application service.';
+      }
+    } else {
+      if (!supabase) { setSaving(false); return; }
+      const table = activeItem._type === 'delegate' ? 'delegates' : 'team_registrations';
+      const { error: err } = await supabase.from(table).update({
         status: targetStatus,
         admin_notes: draftNotes.trim(),
-      })
-      .eq('id', activeItem.id);
-
-    setSaving(false);
-
-    if (saveError) {
-      setModalNotice({ type: 'error', text: explainError(saveError) });
-      return;
-    }
-
-    let decisionSyncError = false;
-    if (activeItem._type === 'team' && (targetStatus === 'accepted' || targetStatus === 'rejected')) {
-      const { data: authData } = await supabase.auth.getUser();
-      if (authData.user) {
-        const finalDecision = await supabase.from('wm_staffing_decisions')
-          .update({
-            admin_decision: targetStatus === 'accepted' ? 'approved' : 'rejected',
-            admin_notes: draftNotes.trim(),
-            admin_user_id: authData.user.id,
-            admin_reviewed_at: new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-          })
-          .eq('registration_id', activeItem.id)
-          .select('id')
-          .maybeSingle();
-        if (finalDecision.error) decisionSyncError = true;
+      }).eq('id', activeItem.id);
+      if (err) saveError = explainError(err);
+      if (!saveError && activeItem._type === 'team' && (targetStatus === 'accepted' || targetStatus === 'rejected')) {
+        const { data: authData } = await supabase.auth.getUser();
+        if (authData.user) {
+          const finalDecision = await supabase.from('wm_staffing_decisions')
+            .update({
+              admin_decision: targetStatus === 'accepted' ? 'approved' : 'rejected',
+              admin_notes: draftNotes.trim(),
+              admin_user_id: authData.user.id,
+              admin_reviewed_at: new Date().toISOString(),
+              updated_at: new Date().toISOString(),
+            })
+            .eq('registration_id', activeItem.id)
+            .select('id')
+            .maybeSingle();
+          if (finalDecision.error) decisionSyncError = true;
+        }
       }
+    }
+    setSaving(false);
+    if (saveError) {
+      setModalNotice({ type: 'error', text: saveError });
+      return;
     }
 
     if (!decisionSyncError && activeItem._type === 'team' && (targetStatus === 'accepted' || targetStatus === 'rejected')) {
@@ -541,7 +574,7 @@ export const RegistrationsManager: React.FC<RegistrationsManagerProps> = ({
     setPendingAction(null);
     setModalNotice(decisionSyncError
       ? { type: 'error', text: 'The application status was saved, but the head-recommendation record could not be finalized. Refresh and review the recommendation record.' }
-      : { type: 'success', text: 'Decision saved to Supabase.' });
+      : { type: 'success', text: import.meta.env.VITE_AUTH_PROVIDER === 'neon' ? 'Decision saved to Neon.' : 'Decision saved to Supabase.' });
     setToast({
       message: `${activeItem.full_name} is now marked ${targetStatus.replace('_', ' ')}${decisionSyncError ? '; recommendation sync needs review' : ''}.`,
       tone: decisionSyncError ? 'error' : 'success',
@@ -550,26 +583,31 @@ export const RegistrationsManager: React.FC<RegistrationsManagerProps> = ({
   };
 
   const deleteApplication = async () => {
-    if (!isSuperAdmin || !activeItem || !supabase) return;
+    if (!isSuperAdmin || !activeItem) return;
     const deletedName = activeItem.full_name;
-
     setSaving(true);
     try {
-      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
-      if (sessionError || !sessionData.session?.access_token) {
-        setSaving(false);
-        setModalNotice({ type: 'error', text: 'Your session expired. Sign in again, then retry deletion.' });
-        setPendingAction(null);
-        return;
+      let response: Response;
+      if (import.meta.env.VITE_AUTH_PROVIDER === 'neon') {
+        const token = sessionStorage.getItem('westmun_admin_session');
+        const table = activeItem._type === 'delegate' ? 'delegates' : 'team_registrations';
+        response = await fetch(`/api/neon-auth?action=admin-table&table=${table}&id=${encodeURIComponent(activeItem.id)}`, {
+          method: 'DELETE',
+          headers: { Authorization: `Bearer ${token || ''}` },
+        });
+      } else {
+        if (!supabase) throw new Error('The sign-in service is unavailable.');
+        const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+        if (sessionError || !sessionData.session?.access_token) throw new Error('Your session expired. Sign in again, then retry deletion.');
+        response = await fetch('/api/super-admin?action=delete-application', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${sessionData.session.access_token}`,
+          },
+          body: JSON.stringify({ id: activeItem.id, type: activeItem._type }),
+        });
       }
-      const response = await fetch('/api/super-admin?action=delete-application', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${sessionData.session.access_token}`,
-        },
-        body: JSON.stringify({ id: activeItem.id, type: activeItem._type }),
-      });
       const result = await response.json().catch(() => ({}));
       setSaving(false);
       if (!response.ok || !result.success) {
