@@ -143,6 +143,134 @@ export async function handleNeonAuth(req: any, res: any) {
     }
     const tokenHash = hashToken(token);
 
+    const authenticatedRows = await sql`SELECT a.id, a.email, a.display_name, a.role, a.department, a.section,
+        a.password_hash, a.password_salt, a.active, a.must_change_password
+      FROM public.wm_auth_sessions s
+      JOIN public.wm_accounts a ON a.id = s.account_id
+      WHERE s.token_hash = ${tokenHash} AND s.revoked_at IS NULL
+        AND s.expires_at > now() AND a.active = true LIMIT 1`;
+    const authenticated = authenticatedRows[0] as Account | undefined;
+
+    if (action === 'dashboard-data' && method === 'GET') {
+      if (!authenticated || !['admin', 'super_admin'].includes(authenticated.role)) {
+        return respond(res, 403, { success: false, error: 'Administrator permissions are required.' });
+      }
+      const [delegates, teams, settings] = await Promise.all([
+        sql`SELECT * FROM public.delegates ORDER BY created_at DESC`,
+        sql`SELECT * FROM public.team_registrations ORDER BY created_at DESC`,
+        sql`SELECT * FROM public.settings`,
+      ]);
+      return respond(res, 200, { success: true, data: { delegates, teamRegistrations: teams, settings } });
+    }
+
+    if (action === 'setting' && method === 'POST') {
+      if (!authenticated || !['admin', 'super_admin'].includes(authenticated.role)) {
+        return respond(res, 403, { success: false, error: 'Administrator permissions are required.' });
+      }
+      const body = await parseBody(req);
+      const key = String(body.key || '').trim();
+      const value = String(body.value ?? '');
+      if (!key || key.length > 160 || value.length > 20000) {
+        return respond(res, 400, { success: false, error: 'Invalid setting key or value.' });
+      }
+      await sql`INSERT INTO public.settings (key, value) VALUES (${key}, ${value})
+        ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`;
+      return respond(res, 200, { success: true });
+    }
+
+    if (action === 'accounts' && method === 'GET') {
+      if (!authenticated || authenticated.role !== 'super_admin') {
+        return respond(res, 403, { success: false, error: 'Super administrator permissions are required.' });
+      }
+      const rows = await sql`SELECT id, email, display_name, role, department, section, active,
+          must_change_password, created_at, last_login_at
+        FROM public.wm_accounts ORDER BY created_at DESC`;
+      return respond(res, 200, { success: true, accounts: rows });
+    }
+
+    if (action === 'accounts' && method === 'POST') {
+      if (!authenticated || authenticated.role !== 'super_admin') {
+        return respond(res, 403, { success: false, error: 'Super administrator permissions are required.' });
+      }
+      const body = await parseBody(req);
+      const email = String(body.email || '').trim().toLowerCase();
+      const displayName = String(body.displayName || '').trim();
+      const role = String(body.role || '');
+      const department = body.department ? String(body.department) : null;
+      const section = body.section ? String(body.section) : null;
+      const password = String(body.password || '');
+      if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) ||
+          !displayName || displayName.length > 120 ||
+          !['admin', 'department_head', 'staff'].includes(role) ||
+          password.length < PASSWORD_MIN_LENGTH || password.length > 1024 ||
+          (section !== null && !['male', 'female'].includes(section))) {
+        return respond(res, 400, { success: false, error: 'Check the account details, role, section, and password (minimum 12 characters).' });
+      }
+      const salt = crypto.randomBytes(16).toString('hex');
+      const passwordHash = crypto.scryptSync(password, salt, 64).toString('hex');
+      const rows = await sql`INSERT INTO public.wm_accounts
+        (email, display_name, role, department, section, password_hash, password_salt, active, must_change_password)
+        VALUES (${email}, ${displayName}, ${role}, ${department}, ${section}, ${passwordHash}, ${salt}, true, true)
+        RETURNING id, email, display_name, role, department, section, active, must_change_password, created_at`;
+      return respond(res, 201, { success: true, account: rows[0] });
+    }
+
+    if (action === 'account-update' && method === 'POST') {
+      if (!authenticated || authenticated.role !== 'super_admin') {
+        return respond(res, 403, { success: false, error: 'Super administrator permissions are required.' });
+      }
+      const body = await parseBody(req);
+      const id = String(body.id || '');
+      if (!/^[0-9a-f-]{36}$/i.test(id)) return respond(res, 400, { success: false, error: 'Invalid account ID.' });
+      const targetRows = await sql`SELECT id, role, active FROM public.wm_accounts WHERE id = ${id}::uuid LIMIT 1`;
+      const target = targetRows[0];
+      if (!target) return respond(res, 404, { success: false, error: 'Account not found.' });
+      const nextRole = body.role === undefined ? target.role : String(body.role);
+      const nextActive = body.active === undefined ? target.active : Boolean(body.active);
+      if (!['super_admin', 'admin', 'department_head', 'staff'].includes(nextRole)) {
+        return respond(res, 400, { success: false, error: 'Invalid account role.' });
+      }
+      if (target.role === 'super_admin' && (nextRole !== 'super_admin' || !nextActive)) {
+        const counts = await sql`SELECT count(*)::int AS count FROM public.wm_accounts WHERE role = 'super_admin' AND active = true`;
+        if (Number(counts[0]?.count || 0) <= 1) {
+          return respond(res, 409, { success: false, error: 'The last active super administrator cannot be demoted or disabled.' });
+        }
+      }
+      const displayName = body.displayName === undefined ? null : String(body.displayName).trim();
+      const email = body.email === undefined ? null : String(body.email).trim().toLowerCase();
+      const department = body.department === undefined ? null : (body.department ? String(body.department) : null);
+      const section = body.section === undefined ? null : (body.section ? String(body.section) : null);
+      if ((displayName !== null && (!displayName || displayName.length > 120)) ||
+          (email !== null && (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 254)) ||
+          (section !== null && !['male', 'female'].includes(section))) {
+        return respond(res, 400, { success: false, error: 'Invalid account profile details.' });
+      }
+      const newPassword = body.password === undefined ? null : String(body.password);
+      if (newPassword !== null && (newPassword.length < PASSWORD_MIN_LENGTH || newPassword.length > 1024)) {
+        return respond(res, 400, { success: false, error: 'New passwords must be at least 12 characters.' });
+      }
+      if (newPassword !== null) {
+        const salt = crypto.randomBytes(16).toString('hex');
+        const passwordHash = crypto.scryptSync(newPassword, salt, 64).toString('hex');
+        await sql`UPDATE public.wm_accounts SET
+          email = COALESCE(${email}, email), display_name = COALESCE(${displayName}, display_name),
+          role = ${nextRole}, department = CASE WHEN ${body.department !== undefined} THEN ${department} ELSE department END,
+          section = CASE WHEN ${body.section !== undefined} THEN ${section} ELSE section END,
+          active = ${nextActive}, password_hash = ${passwordHash}, password_salt = ${salt},
+          must_change_password = true, updated_at = now() WHERE id = ${id}::uuid`;
+      } else {
+        await sql`UPDATE public.wm_accounts SET
+          email = COALESCE(${email}, email), display_name = COALESCE(${displayName}, display_name),
+          role = ${nextRole}, department = CASE WHEN ${body.department !== undefined} THEN ${department} ELSE department END,
+          section = CASE WHEN ${body.section !== undefined} THEN ${section} ELSE section END,
+          active = ${nextActive}, updated_at = now() WHERE id = ${id}::uuid`;
+      }
+      if (!nextActive) {
+        await sql`UPDATE public.wm_auth_sessions SET revoked_at = now() WHERE account_id = ${id}::uuid AND revoked_at IS NULL`;
+      }
+      return respond(res, 200, { success: true });
+    }
+
     if (action === 'logout' && method === 'POST') {
       await sql`UPDATE public.wm_auth_sessions SET revoked_at = now()
         WHERE token_hash = ${tokenHash} AND revoked_at IS NULL`;
