@@ -152,7 +152,17 @@ export const WebsiteEditor: React.FC<WebsiteEditorProps> = ({
 
     let initialSettings: Record<string, string> = { ...DEFAULT_CMS_CONTENT };
 
-    if (supabase) {
+    if (import.meta.env.VITE_AUTH_PROVIDER === 'neon') {
+      try {
+        const response = await fetch('/api/neon-auth?action=public-settings');
+        const result = await response.json().catch(() => ({}));
+        if (response.ok && Array.isArray(result.rows)) {
+          result.rows.forEach((r: { key: string; value: string }) => {
+            initialSettings[r.key] = r.value ?? '';
+          });
+        }
+      } catch {}
+    } else if (supabase) {
       try {
         const { data, error } = await supabase.from('settings').select('key,value');
         if (!error && data) {
@@ -255,18 +265,25 @@ export const WebsiteEditor: React.FC<WebsiteEditorProps> = ({
     try {
       // Extract differences to save draft payload
       const draftPayload = JSON.stringify(draft);
-      if (supabase) {
-        const { error } = await supabase.from('settings').upsert(
-          [
-            { key: 'cms_draft_data', value: draftPayload },
-            { key: 'cms_draft_updated_at', value: new Date().toISOString() },
-            { key: 'cms_draft_author', value: authorEmail || authorName },
-          ],
-          { onConflict: 'key' },
-        );
-        if (error) {
-          throw new Error(explainError(error));
-        }
+      const draftSettings = [
+        { key: 'cms_draft_data', value: draftPayload },
+        { key: 'cms_draft_updated_at', value: new Date().toISOString() },
+        { key: 'cms_draft_author', value: authorEmail || authorName },
+      ];
+      if (import.meta.env.VITE_AUTH_PROVIDER === 'neon') {
+        const token = session?.access_token || sessionStorage.getItem('westmun_admin_session');
+        const response = await fetch('/api/neon-auth?action=settings-bulk', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token || ''}` },
+          body: JSON.stringify({ settings: draftSettings }),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.success) throw new Error(result.error || 'Could not save the CMS draft.');
+      } else if (supabase) {
+        const { error } = await supabase.from('settings').upsert(draftSettings, { onConflict: 'key' });
+        if (error) throw new Error(explainError(error));
+      } else {
+        throw new Error('Settings storage is unavailable.');
       }
       setNotice({ ok: true, message: 'Draft saved successfully. Visitors will not see changes until published.' });
     } catch (err: unknown) {
@@ -314,14 +331,20 @@ export const WebsiteEditor: React.FC<WebsiteEditorProps> = ({
         value: '',
       });
 
-      if (supabase) {
-        const { error } = await supabase
-          .from('settings')
-          .upsert(updatedKeys, { onConflict: 'key' });
-
-        if (error) {
-          throw new Error(explainError(error));
-        }
+      if (import.meta.env.VITE_AUTH_PROVIDER === 'neon') {
+        const token = session?.access_token || sessionStorage.getItem('westmun_admin_session');
+        const response = await fetch('/api/neon-auth?action=settings-bulk', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token || ''}` },
+          body: JSON.stringify({ settings: updatedKeys }),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.success) throw new Error(result.error || 'Could not publish CMS changes.');
+      } else if (supabase) {
+        const { error } = await supabase.from('settings').upsert(updatedKeys, { onConflict: 'key' });
+        if (error) throw new Error(explainError(error));
+      } else {
+        throw new Error('Settings storage is unavailable.');
       }
 
       invalidateSettingsCache();
