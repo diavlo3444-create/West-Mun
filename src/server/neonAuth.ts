@@ -199,11 +199,17 @@ export async function handleNeonAuth(req: any, res: any) {
       const department = body.department ? String(body.department) : null;
       const section = body.section ? String(body.section) : null;
       const password = String(body.password || '');
+      const validDepartments = ['design', 'marketing', 'media_press', 'security', 'volunteers', 'pr', 'hr', 'logistics', 'it', 'ceremonies', 'dcc'];
+      const genderSeparated = ['media_press', 'security', 'volunteers'].includes(department || '');
+      const validHeadAssignment = role !== 'department_head' ||
+        (Boolean(department) && validDepartments.includes(department || '') &&
+          (genderSeparated ? ['male', 'female'].includes(section || '') : section === null));
       if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) ||
           !displayName || displayName.length > 120 ||
           !['admin', 'department_head', 'staff'].includes(role) ||
           password.length < PASSWORD_MIN_LENGTH || password.length > 1024 ||
-          (section !== null && !['male', 'female'].includes(section))) {
+          (section !== null && !['male', 'female'].includes(section)) || !validHeadAssignment ||
+          (role !== 'department_head' && (department !== null || section !== null))) {
         return respond(res, 400, { success: false, error: 'Check the account details, role, section, and password (minimum 12 characters).' });
       }
       const salt = crypto.randomBytes(16).toString('hex');
@@ -212,6 +218,15 @@ export async function handleNeonAuth(req: any, res: any) {
         (email, display_name, role, department, section, password_hash, password_salt, active, must_change_password)
         VALUES (${email}, ${displayName}, ${role}, ${department}, ${section}, ${passwordHash}, ${salt}, true, true)
         RETURNING id, email, display_name, role, department, section, active, must_change_password, created_at`;
+      if (role === 'department_head') {
+        try {
+          await sql`INSERT INTO public.department_heads (user_id, department, section, email, head_name, active)
+            VALUES (${rows[0].id}::uuid, ${department}, ${section}, ${email}, ${displayName}, true)`;
+        } catch (assignmentError) {
+          await sql`DELETE FROM public.wm_accounts WHERE id = ${rows[0].id}::uuid`;
+          throw assignmentError;
+        }
+      }
       return respond(res, 201, { success: true, account: rows[0] });
     }
 
@@ -243,11 +258,23 @@ export async function handleNeonAuth(req: any, res: any) {
       const body = await parseBody(req);
       const id = String(body.id || '');
       if (!/^[0-9a-f-]{36}$/i.test(id)) return respond(res, 400, { success: false, error: 'Invalid account ID.' });
-      const targetRows = await sql`SELECT id, role, active FROM public.wm_accounts WHERE id = ${id}::uuid LIMIT 1`;
+      const targetRows = await sql`SELECT id, role, active, department, section, email, display_name FROM public.wm_accounts WHERE id = ${id}::uuid LIMIT 1`;
       const target = targetRows[0];
       if (!target) return respond(res, 404, { success: false, error: 'Account not found.' });
       const nextRole = body.role === undefined ? target.role : String(body.role);
       const nextActive = body.active === undefined ? target.active : Boolean(body.active);
+      const nextDepartment = body.department === undefined ? target.department : (body.department ? String(body.department) : null);
+      const nextSection = body.section === undefined ? target.section : (body.section ? String(body.section) : null);
+      const validDepartments = ['design', 'marketing', 'media_press', 'security', 'volunteers', 'pr', 'hr', 'logistics', 'it', 'ceremonies', 'dcc'];
+      const genderSeparated = ['media_press', 'security', 'volunteers'].includes(nextDepartment || '');
+      if (nextRole === 'department_head' &&
+          (!nextDepartment || !validDepartments.includes(nextDepartment) ||
+           (genderSeparated ? !['male', 'female'].includes(nextSection || '') : nextSection !== null))) {
+        return respond(res, 400, { success: false, error: 'A valid department and section assignment is required for department heads.' });
+      }
+      if (nextRole !== 'department_head' && (nextDepartment !== null || nextSection !== null)) {
+        return respond(res, 400, { success: false, error: 'Only department-head accounts can have a department assignment.' });
+      }
       if (!['super_admin', 'admin', 'department_head', 'staff'].includes(nextRole)) {
         return respond(res, 400, { success: false, error: 'Invalid account role.' });
       }
@@ -285,6 +312,13 @@ export async function handleNeonAuth(req: any, res: any) {
           role = ${nextRole}, department = CASE WHEN ${body.department !== undefined} THEN ${department} ELSE department END,
           section = CASE WHEN ${body.section !== undefined} THEN ${section} ELSE section END,
           active = ${nextActive}, updated_at = now() WHERE id = ${id}::uuid`;
+      }
+      if (nextRole === 'department_head') {
+        await sql`DELETE FROM public.department_heads WHERE user_id = ${id}::uuid`;
+        await sql`INSERT INTO public.department_heads (user_id, department, section, email, head_name, active)
+          VALUES (${id}::uuid, ${nextDepartment}, ${nextSection}, COALESCE(${email}, ${target.email}), COALESCE(${displayName}, ${target.display_name}), ${nextActive})`;
+      } else {
+        await sql`DELETE FROM public.department_heads WHERE user_id = ${id}::uuid`;
       }
       if (!nextActive) {
         await sql`UPDATE public.wm_auth_sessions SET revoked_at = now() WHERE account_id = ${id}::uuid AND revoked_at IS NULL`;
