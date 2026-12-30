@@ -215,6 +215,27 @@ export async function handleNeonAuth(req: any, res: any) {
       return respond(res, 201, { success: true, account: rows[0] });
     }
 
+    if (action === 'account-delete' && method === 'POST') {
+      if (!authenticated || authenticated.role !== 'super_admin') {
+        return respond(res, 403, { success: false, error: 'Super administrator permissions are required.' });
+      }
+      const body = await parseBody(req);
+      const id = String(body.id || '');
+      if (!/^[0-9a-f-]{36}$/i.test(id)) return respond(res, 400, { success: false, error: 'Invalid account ID.' });
+      if (id === authenticated.id) return respond(res, 409, { success: false, error: 'You cannot delete the account currently in use.' });
+      const targetRows = await sql`SELECT id, role FROM public.wm_accounts WHERE id = ${id}::uuid LIMIT 1`;
+      if (!targetRows[0]) return respond(res, 404, { success: false, error: 'Account not found.' });
+      if (targetRows[0].role === 'super_admin') {
+        const counts = await sql`SELECT count(*)::int AS count FROM public.wm_accounts WHERE role = 'super_admin' AND active = true`;
+        if (Number(counts[0]?.count || 0) <= 1) {
+          return respond(res, 409, { success: false, error: 'The last active super administrator cannot be deleted.' });
+        }
+      }
+      await sql`DELETE FROM public.department_heads WHERE user_id = ${id}::uuid`;
+      await sql`DELETE FROM public.wm_accounts WHERE id = ${id}::uuid`;
+      return respond(res, 200, { success: true });
+    }
+
     if (action === 'account-update' && method === 'POST') {
       if (!authenticated || authenticated.role !== 'super_admin') {
         return respond(res, 403, { success: false, error: 'Super administrator permissions are required.' });
