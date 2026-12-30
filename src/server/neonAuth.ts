@@ -177,6 +177,70 @@ export async function handleNeonAuth(req: any, res: any) {
       return respond(res, 201, { success: true, message: 'Your registration has been received.', data: rows[0] });
     }
 
+    if (action === 'public-team-registration' && method === 'POST') {
+      const body = await parseBody(req);
+      const clean = (value: unknown, max: number) =>
+        typeof value === 'string'
+          ? value.trim().replace(/[\\u0000-\\u001F\\u007F]/g, '').slice(0, max)
+          : '';
+      const fullName = clean(body.full_name || body.fullName, 100);
+      const email = clean(body.email, 120).toLowerCase();
+      const phone = clean(body.phone, 40);
+      const institution = clean(body.institution, 150);
+      const team = clean(body.team, 30).toLowerCase();
+      const section = clean(body.section, 80);
+      const experience = clean(body.experience, 5000);
+      const statement = clean(body.statement, 5000);
+      const consentVersion = clean(body.consent_version || body.consentVersion, 40);
+      const countWords = (value: unknown) => clean(value, 10000).split(/\\s+/).filter(Boolean).length;
+      if (fullName.length < 2 || !/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,64}$/.test(email) ||
+          institution.length < 2 || !['security', 'media', 'media_press', 'volunteer', 'volunteers'].includes(team) ||
+          !['male', 'female'].includes(section) || body.age_confirmed !== true || !consentVersion) {
+        return respond(res, 400, { success: false, error: 'Please check your application details, age confirmation, and consent.' });
+      }
+      if (team === 'security') {
+        const requirements = [
+          ['security_emergency_steps', 80],
+          ['security_teamwork', 50],
+          ['security_motivation', 50],
+          ['security_handling_harassment', 50],
+        ] as const;
+        for (const [field, minimum] of requirements) {
+          if (countWords(body[field]) < minimum) {
+            return respond(res, 400, { success: false, error: `The ${field.replace(/_/g, ' ')} response must contain at least ${minimum} words.` });
+          }
+        }
+      }
+      const windows = await sql`SELECT is_open FROM public.wm_registration_windows WHERE team = ${team} LIMIT 1`;
+      if (!windows.length || windows[0].is_open !== true) {
+        return respond(res, 403, { success: false, error: `Registration for the ${team.toUpperCase()} team is currently closed.` });
+      }
+      const existing = await sql`SELECT id FROM public.team_registrations WHERE lower(email) = ${email} AND lower(team) = ${team} LIMIT 1`;
+      if (existing.length) {
+        return respond(res, 409, { success: false, error: `This email address has already submitted an application for the ${team.toUpperCase()} team.` });
+      }
+      const forwarded = String(req.headers?.['x-forwarded-for'] || req.headers?.['x-real-ip'] || 'unknown').split(',')[0].trim();
+      const identity = crypto.createHash('sha256')
+        .update(`${forwarded}| ${email} | ${process.env.RATE_LIMIT_SECRET || 'westmun-public'}`)
+        .digest('hex');
+      const limits = await sql`INSERT INTO public.wm_public_rate_limits (scope, identifier_hash, window_started_at, request_count)
+        VALUES ('team', ${identity}, now(), 1)
+        ON CONFLICT (scope, identifier_hash) DO UPDATE SET
+          request_count = CASE WHEN public.wm_public_rate_limits.window_started_at < now() - interval '1 hour'
+            THEN 1 ELSE public.wm_public_rate_limits.request_count + 1 END,
+          window_started_at = CASE WHEN public.wm_public_rate_limits.window_started_at < now() - interval '1 hour'
+            THEN now() ELSE public.wm_public_rate_limits.window_started_at END
+        RETURNING request_count`;
+      if (Number(limits[0]?.request_count || 0) > 3) {
+        return respond(res, 429, { success: false, error: 'Too many application attempts. Please wait before trying again.' });
+      }
+      const rows = await sql`INSERT INTO public.team_registrations
+        (full_name, email, phone, institution, team, section, experience, statement, age_confirmed, consent_version)
+        VALUES (${fullName}, ${email}, ${phone}, ${institution}, ${team}, ${section}, ${experience}, ${statement}, true, ${consentVersion})
+        RETURNING id, full_name, email, team, section, status, created_at`;
+      return respond(res, 201, { success: true, message: 'Your application has been received.', data: rows[0] });
+    }
+
     if (action === 'public-inquiry' && method === 'POST') {
       const body = await parseBody(req);
       const clean = (value: unknown, max: number) =>
