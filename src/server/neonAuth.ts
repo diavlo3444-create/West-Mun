@@ -178,6 +178,19 @@ export async function handleNeonAuth(req: any, res: any) {
       return respond(res, 200, { success: true });
     }
 
+    if (action === 'heads' && method === 'GET') {
+      if (!authenticated || authenticated.role !== 'super_admin') {
+        return respond(res, 403, { success: false, error: 'Super administrator permissions are required.' });
+      }
+      const rows = await sql`SELECT dh.user_id, dh.user_id AS id, dh.department, dh.section,
+          dh.active, dh.created_at, dh.email, dh.head_name, dh.updated_at,
+          a.role, a.last_login_at
+        FROM public.department_heads dh
+        LEFT JOIN public.wm_accounts a ON a.id = dh.user_id
+        ORDER BY dh.department, dh.section NULLS FIRST, dh.head_name`;
+      return respond(res, 200, { success: true, heads: rows });
+    }
+
     if (action === 'accounts' && method === 'GET') {
       if (!authenticated || authenticated.role !== 'super_admin') {
         return respond(res, 403, { success: false, error: 'Super administrator permissions are required.' });
@@ -216,12 +229,12 @@ export async function handleNeonAuth(req: any, res: any) {
       const passwordHash = crypto.scryptSync(password, salt, 64).toString('hex');
       const rows = await sql`INSERT INTO public.wm_accounts
         (email, display_name, role, department, section, password_hash, password_salt, active, must_change_password)
-        VALUES (${email}, ${displayName}, ${role}, ${department}, ${section}, ${passwordHash}, ${salt}, true, true)
+        VALUES (${email}, ${displayName}, ${role}, ${department}, ${section}, ${passwordHash}, ${salt}, ${body.active !== false}, true)
         RETURNING id, email, display_name, role, department, section, active, must_change_password, created_at`;
       if (role === 'department_head') {
         try {
           await sql`INSERT INTO public.department_heads (user_id, department, section, email, head_name, active)
-            VALUES (${rows[0].id}::uuid, ${department}, ${section}, ${email}, ${displayName}, true)`;
+            VALUES (${rows[0].id}::uuid, ${department}, ${section}, ${email}, ${displayName}, ${body.active !== false})`;
         } catch (assignmentError) {
           await sql`DELETE FROM public.wm_accounts WHERE id = ${rows[0].id}::uuid`;
           throw assignmentError;
