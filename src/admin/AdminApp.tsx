@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import type { Session } from '@supabase/supabase-js';
 import { supabase, supabaseConfigured } from '../lib/supabase';
+import { NeonPasswordChangeGate } from '../components/NeonPasswordChangeGate';
 import { SECTIONS } from './config';
 import { ContentManager } from './ContentManager';
 import { SettingsManager } from './SettingsManager';
@@ -71,6 +72,8 @@ export default function AdminApp() {
   const [session, setSession] = useState<Session | null>(null);
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
   const [isSuperAdmin, setIsSuperAdmin] = useState(false);
+  const [mustChangePassword, setMustChangePassword] = useState(false);
+  const [neonAccount, setNeonAccount] = useState<any>(null);
   const [booting, setBooting] = useState(true);
   const [page, setPage] = useState<NavigationPage>(() =>
     new URLSearchParams(window.location.search).has('gmail') ? 'registrations' : 'dashboard',
@@ -127,6 +130,13 @@ export default function AdminApp() {
 
       if (response.ok && data?.authorized) {
         const role = data.account?.role;
+        if (neonAuthEnabled) {
+          setNeonAccount(data.account || null);
+          setMustChangePassword(Boolean(data.account?.mustChangePassword));
+        } else {
+          setNeonAccount(null);
+          setMustChangePassword(false);
+        }
         const allowed = neonAuthEnabled
           ? role === 'admin' || role === 'super_admin'
           : true;
@@ -142,6 +152,8 @@ export default function AdminApp() {
 
       setIsAdmin(false);
       setIsSuperAdmin(false);
+      setMustChangePassword(false);
+      setNeonAccount(null);
       return (
         data?.error ||
         (response.status === 503
@@ -277,6 +289,8 @@ export default function AdminApp() {
     setSession(null);
     setIsAdmin(null);
     setIsSuperAdmin(false);
+    setMustChangePassword(false);
+    setNeonAccount(null);
     setPassword('');
     setDelegates([]);
     setTeamRegistrations([]);
@@ -412,6 +426,19 @@ export default function AdminApp() {
           </div>
         </div>
       </div>
+    );
+  }
+
+  if (neonAuthEnabled && session && isAdmin === true && mustChangePassword) {
+    return (
+      <NeonPasswordChangeGate
+        token={session.access_token}
+        heading="Secure your organiser account"
+        onComplete={() => {
+          setMustChangePassword(false);
+          setNeonAccount((current: any) => current ? { ...current, mustChangePassword: false } : current);
+        }}
+      />
     );
   }
 
@@ -691,14 +718,14 @@ export default function AdminApp() {
     contentSection?.label ??
     'Overview';
 
-  const displayName =
-    (session.user.user_metadata?.full_name as string | undefined) ||
-    session.user.email?.split('@')[0] ||
-    'Organiser';
+  const displayName = neonAuthEnabled
+    ? neonAccount?.displayName || neonAccount?.email?.split('@')[0] || 'Organiser'
+    : (session.user?.user_metadata?.full_name as string | undefined) ||
+      session.user?.email?.split('@')[0] || 'Organiser';
 
   const user = {
     name: displayName,
-    email: session.user.email || '',
+    email: neonAuthEnabled ? neonAccount?.email || '' : session.user?.email || '',
     role: isSuperAdmin ? 'IT Super Admin' : 'Organiser',
   };
 
