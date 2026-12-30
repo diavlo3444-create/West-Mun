@@ -320,6 +320,45 @@ export async function handleNeonAuth(req: any, res: any) {
         AND s.expires_at > now() AND a.active = true LIMIT 1`;
     const authenticated = authenticatedRows[0] as Account | undefined;
 
+    if (action === 'application-update' && method === 'POST') {
+      if (!authenticated || !['admin', 'super_admin'].includes(authenticated.role)) {
+        return respond(res, 403, { success: false, error: 'Administrator permissions are required.' });
+      }
+      const body = await parseBody(req);
+      const id = String(body.id || '');
+      const type = String(body.type || '');
+      const status = String(body.status || '');
+      const notes = String(body.adminNotes || '').trim().slice(0, 5000);
+      const table = type === 'delegate' ? 'delegates' : type === 'team' ? 'team_registrations' : '';
+      const allowedStatuses = type === 'delegate'
+        ? ['received', 'under_review', 'accepted', 'waitlisted', 'rejected', 'withdrawn']
+        : ['received', 'under_review', 'accepted', 'waitlisted', 'rejected'];
+      if (!table || !/^[0-9a-f-]{36}$/i.test(id) || !allowedStatuses.includes(status)) {
+        return respond(res, 400, { success: false, error: 'Invalid application update.' });
+      }
+      const query = (sql as any).query;
+      if (typeof query !== 'function') throw new Error('Neon parameterized query support is unavailable.');
+      const updated = await query.call(sql,
+        `UPDATE public."${table}" SET status = $1, admin_notes = $2 WHERE id = $3::uuid RETURNING id, status, admin_notes`,
+        [status, notes, id],
+      );
+      if (!updated?.length) return respond(res, 404, { success: false, error: 'Application not found.' });
+      let decisionSyncError = false;
+      if (type === 'team' && ['accepted', 'rejected'].includes(status)) {
+        try {
+          await sql`UPDATE public.wm_staffing_decisions SET
+            admin_decision = ${status === 'accepted' ? 'approved' : 'rejected'},
+            admin_notes = ${notes}, admin_user_id = ${authenticated.id}::uuid,
+            admin_reviewed_at = now(), updated_at = now()
+            WHERE registration_id = ${id}::uuid`;
+        } catch (error) {
+          console.error('[Neon application decision sync]', error);
+          decisionSyncError = true;
+        }
+      }
+      return respond(res, 200, { success: true, application: updated[0], decisionSyncError });
+    }
+
     if (action === 'admin-table' && ['GET', 'PATCH', 'DELETE'].includes(method)) {
       if (!authenticated || !['admin', 'super_admin'].includes(authenticated.role)) {
         return respond(res, 403, { success: false, error: 'Administrator permissions are required.' });
