@@ -13,6 +13,7 @@ import {
   type SectionKey,
 } from './departments';
 import { supabase, supabaseConfigured } from '../lib/supabase';
+import { NeonPasswordChangeGate } from '../components/NeonPasswordChangeGate';
 import { Loader2, Shield } from 'lucide-react';
 
 interface AccessDeniedState {
@@ -58,6 +59,7 @@ export default function HeadPortal() {
     headName?: string;
     department: DepartmentKey;
     section: SectionKey | null;
+    mustChangePassword?: boolean;
   } | null>(null);
 
   const [assignment, setAssignment] = useState<HeadAssignment | null>(null);
@@ -360,6 +362,7 @@ export default function HeadPortal() {
               headName: account.displayName,
               department: dept,
               section: sec,
+              mustChangePassword: Boolean(account.mustChangePassword),
             };
           } else {
             sessionStorage.removeItem('westmun_head_session');
@@ -665,6 +668,7 @@ const handleSignOut = useCallback(async () => {
                 headName: newAssign.headName || '',
                 department: newAssign.department,
                 section: newAssign.section ?? null,
+                mustChangePassword: Boolean(user?.mustChangePassword),
               };
           setHeadUser(resolved);
           setAssignment(newAssign);
@@ -676,6 +680,17 @@ const handleSignOut = useCallback(async () => {
             window.history.pushState({}, '', target);
           } catch {}
         }}
+      />
+    );
+  }
+
+  if (neonAuthEnabled && headUser?.mustChangePassword) {
+    const token = sessionStorage.getItem('westmun_head_session') || '';
+    return (
+      <NeonPasswordChangeGate
+        token={token}
+        heading="Secure your department account"
+        onComplete={() => setHeadUser((current) => current ? { ...current, mustChangePassword: false } : current)}
       />
     );
   }
