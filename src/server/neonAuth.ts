@@ -84,6 +84,34 @@ export async function handleNeonAuth(req: any, res: any) {
     const url = new URL(req.url || '/', 'https://west-mun.vercel.app');
     const action = url.searchParams.get('action') || 'session';
 
+    if (action === 'bootstrap' && method === 'POST') {
+      const body = await parseBody(req);
+      const suppliedSecret = String(body.bootstrapSecret || '');
+      const expectedSecret = process.env.NEON_BOOTSTRAP_SECRET || '';
+      if (!expectedSecret || suppliedSecret.length < 32 ||
+          !crypto.timingSafeEqual(Buffer.from(suppliedSecret), Buffer.from(expectedSecret))) {
+        return respond(res, 403, { success: false, error: 'Bootstrap authorization failed.' });
+      }
+      const existing = await sql`SELECT count(*)::int AS count FROM public.wm_accounts WHERE role = 'super_admin'`;
+      if (Number(existing[0]?.count || 0) > 0) {
+        return respond(res, 409, { success: false, error: 'Initial administrator has already been provisioned.' });
+      }
+      const email = String(body.email || '').trim().toLowerCase();
+      const displayName = String(body.displayName || '').trim();
+      const password = String(body.password || '');
+      if (!email || !displayName || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) ||
+          displayName.length > 120 || password.length < PASSWORD_MIN_LENGTH || password.length > 1024) {
+        return respond(res, 400, { success: false, error: 'Provide a valid email, display name, and password of at least 12 characters.' });
+      }
+      const salt = crypto.randomBytes(16).toString('hex');
+      const passwordHash = crypto.scryptSync(password, salt, 64).toString('hex');
+      const created = await sql`INSERT INTO public.wm_accounts
+        (email, display_name, role, password_hash, password_salt, active, must_change_password)
+        VALUES (${email}, ${displayName}, 'super_admin', ${passwordHash}, ${salt}, true, false)
+        RETURNING id, email, display_name, role, department, section, must_change_password`;
+      return respond(res, 201, { success: true, account: safeAccount(created[0] as Account) });
+    }
+
     if (action === 'login' && method === 'POST') {
       const body = await parseBody(req);
       const email = String(body.email || '').trim().toLowerCase();
