@@ -124,8 +124,29 @@ function loadTable(table: string, order: Array<[string, boolean]>): Promise<Row[
   let p = tableCache.get(table);
   if (!p) {
     p = (async () => {
-      if (!supabase) return null;
       try {
+        if (import.meta.env.VITE_AUTH_PROVIDER === 'neon') {
+          const response = await fetch(`/api/neon-auth?action=public-table&table=${encodeURIComponent(table)}`);
+          const result = await response.json().catch(() => ({}));
+          if (!response.ok || !Array.isArray(result.rows)) return null;
+          const rows = result.rows as Row[];
+          rows.sort((a, b) => {
+            for (const [col, asc] of order) {
+              const av = a[col];
+              const bv = b[col];
+              if (av == null && bv == null) continue;
+              if (av == null) return asc ? -1 : 1;
+              if (bv == null) return asc ? 1 : -1;
+              const cmp = typeof av === 'number' && typeof bv === 'number'
+                ? av - bv
+                : String(av).localeCompare(String(bv), undefined, { numeric: true });
+              if (cmp !== 0) return asc ? cmp : -cmp;
+            }
+            return 0;
+          });
+          return rows;
+        }
+        if (!supabase) return null;
         let query = supabase.from(table).select('*');
         for (const [col, asc] of order) query = query.order(col, { ascending: asc });
         const { data, error } = await query;
@@ -168,12 +189,19 @@ let settingsPromise: Promise<Settings | null> | null = null;
 function loadSettings(): Promise<Settings | null> {
   if (!settingsPromise) {
     settingsPromise = (async () => {
-      if (!supabase) return null;
       try {
-        const { data, error } = await supabase.from('settings').select('key,value');
-        if (error || !data) return null;
+        let data: Array<{ key: string; value: string }> | null = null;
+        if (import.meta.env.VITE_AUTH_PROVIDER === 'neon') {
+          const response = await fetch('/api/neon-auth?action=public-settings');
+          const result = await response.json().catch(() => ({}));
+          if (response.ok && Array.isArray(result.rows)) data = result.rows;
+        } else if (supabase) {
+          const result = await supabase.from('settings').select('key,value');
+          if (!result.error && result.data) data = result.data as Array<{ key: string; value: string }>;
+        }
+        if (!data) return null;
         const out: Settings = {};
-        for (const r of data as Array<{ key: string; value: string }>) out[r.key] = r.value ?? '';
+        for (const r of data) out[r.key] = r.value ?? '';
         return out;
       } catch {
         return null;

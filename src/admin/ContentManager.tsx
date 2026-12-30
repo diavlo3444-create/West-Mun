@@ -49,6 +49,7 @@ function validate(section: SectionDef, draft: Row): Record<string, string> {
 }
 
 export const ContentManager: React.FC<{ section: SectionDef }> = ({ section }) => {
+  const neonAuthEnabled = import.meta.env.VITE_AUTH_PROVIDER === 'neon';
   const [rows, setRows] = useState<Row[]>([]);
   const [relations, setRelations] = useState<Record<string, Row[]>>({});
   const [loading, setLoading] = useState(true);
@@ -62,19 +63,40 @@ export const ContentManager: React.FC<{ section: SectionDef }> = ({ section }) =
   const relationFields = useMemo(() => section.fields.filter((f) => f.type === 'relation'), [section]);
 
   const load = useCallback(async () => {
-    if (!supabase) return;
     setLoading(true);
     setError('');
-    let q = supabase.from(section.table).select('*');
-    for (const [col, asc] of section.orderBy) q = q.order(col, { ascending: asc });
+    let list: Row[] = [];
     const rels: Record<string, Row[]> = {};
-    for (const f of relationFields) {
-      const { data } = await supabase.from(f.relation!.table).select('*').order('sort_order', { ascending: true });
-      rels[f.key] = (data as Row[]) ?? [];
+    if (neonAuthEnabled) {
+      const token = sessionStorage.getItem('westmun_admin_session');
+      try {
+        const response = await fetch(`/api/neon-auth?action=cms-table&table=${encodeURIComponent(section.table)}`, {
+          headers: { Authorization: `Bearer ${token || ''}` },
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !Array.isArray(result.rows)) throw new Error(result.error || 'Could not load CMS records.');
+        list = result.rows as Row[];
+        for (const f of relationFields) {
+          const relResponse = await fetch(`/api/neon-auth?action=cms-table&table=${encodeURIComponent(f.relation!.table)}`, {
+            headers: { Authorization: `Bearer ${token || ''}` },
+          });
+          const relResult = await relResponse.json().catch(() => ({}));
+          rels[f.key] = relResponse.ok && Array.isArray(relResult.rows) ? relResult.rows as Row[] : [];
+        }
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Could not load CMS records.');
+      }
+    } else if (supabase) {
+      let q = supabase.from(section.table).select('*');
+      for (const [col, asc] of section.orderBy) q = q.order(col, { ascending: asc });
+      for (const f of relationFields) {
+        const { data } = await supabase.from(f.relation!.table).select('*').order('sort_order', { ascending: true });
+        rels[f.key] = (data as Row[]) ?? [];
+      }
+      const { data, error: err } = await q;
+      if (err) setError(explainError(err));
+      list = (data as Row[]) ?? [];
     }
-    const { data, error: err } = await q;
-    if (err) setError(explainError(err));
-    let list = (data as Row[]) ?? [];
     if (section.groupKey && rels[section.groupKey]) {
       const order = new Map(rels[section.groupKey].map((r, i) => [r.id, i]));
       list = [...list].sort(
@@ -84,7 +106,7 @@ export const ContentManager: React.FC<{ section: SectionDef }> = ({ section }) =
     setRelations(rels);
     setRows(list);
     setLoading(false);
-  }, [section, relationFields]);
+  }, [section, relationFields, neonAuthEnabled]);
 
   useEffect(() => {
     setEditing(null);
@@ -112,7 +134,7 @@ export const ContentManager: React.FC<{ section: SectionDef }> = ({ section }) =
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!supabase) return;
+    if (!neonAuthEnabled && !supabase) return;
     const errs = validate(section, draft);
     setErrors(errs);
     if (Object.keys(errs).length) return;
@@ -125,15 +147,30 @@ export const ContentManager: React.FC<{ section: SectionDef }> = ({ section }) =
 
     setSaving(true);
     setError('');
-    let err;
-    if (editing === 'new') {
-      if (section.sortable) {
-        const peers = section.groupKey ? rows.filter((r) => r[section.groupKey!] === payload[section.groupKey!]) : rows;
-        payload.sort_order = peers.reduce((m, r) => Math.max(m, r.sort_order ?? 0), 0) + 1;
+    let err: { message?: string } | null = null;
+    if (editing === 'new' && section.sortable) {
+      const peers = section.groupKey ? rows.filter((r) => r[section.groupKey!] === payload[section.groupKey!]) : rows;
+      payload.sort_order = peers.reduce((m, r) => Math.max(m, r.sort_order ?? 0), 0) + 1;
+    }
+    if (neonAuthEnabled) {
+      const token = sessionStorage.getItem('westmun_admin_session');
+      try {
+        const isNew = editing === 'new';
+        const response = await fetch(`/api/neon-auth?action=cms-table&table=${encodeURIComponent(section.table)}`, {
+          method: isNew ? 'POST' : 'PATCH',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token || ''}` },
+          body: JSON.stringify(isNew ? { payload } : { id: (editing as Row).id, payload }),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.success) err = { message: result.error || 'CMS record could not be saved.' };
+      } catch {
+        err = { message: 'Could not connect to the CMS service.' };
       }
-      ({ error: err } = await supabase.from(section.table).insert(payload));
+    } else if (editing === 'new') {
+      const result = await supabase!.from(section.table).insert(payload);
+      err = result.error;
     } else {
-      const { data, error: e2 } = await supabase.from(section.table).update(payload).eq('id', (editing as Row).id).select('id');
+      const { data, error: e2 } = await supabase!.from(section.table).update(payload).eq('id', (editing as Row).id).select('id');
       err = e2 ?? (data && data.length === 0 ? { message: 'Not saved. You may not be signed in as an organiser.' } : null);
     }
     setSaving(false);
@@ -147,21 +184,34 @@ export const ContentManager: React.FC<{ section: SectionDef }> = ({ section }) =
   };
 
   const remove = async (row: Row) => {
-    if (!supabase) return;
+    if (!neonAuthEnabled && !supabase) return;
     const name = row[section.titleKey] ?? 'this item';
     const warn = section.deleteWarning ? `\n\n${section.deleteWarning}` : '';
     if (!window.confirm(`Delete "${name}" permanently? This cannot be undone.${warn}`)) return;
-    const { data, error: err } = await supabase.from(section.table).delete().eq('id', row.id).select('id');
-    if (err || !data || data.length === 0) {
-      setError(err ? explainError(err) : 'Not deleted. You may not be signed in as an organiser.');
-      return;
+    if (neonAuthEnabled) {
+      const token = sessionStorage.getItem('westmun_admin_session');
+      const response = await fetch(`/api/neon-auth?action=cms-table&table=${encodeURIComponent(section.table)}&id=${encodeURIComponent(String(row.id))}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token || ''}` },
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.success) {
+        setError(result.error || 'Not deleted. Check your administrator access.');
+        return;
+      }
+    } else {
+      const { data, error: err } = await supabase!.from(section.table).delete().eq('id', row.id).select('id');
+      if (err || !data || data.length === 0) {
+        setError(err ? explainError(err) : 'Not deleted. You may not be signed in as an organiser.');
+        return;
+      }
     }
     setNotice('Deleted.');
     load();
   };
 
   const move = async (row: Row, dir: -1 | 1) => {
-    if (!supabase) return;
+    if (!neonAuthEnabled && !supabase) return;
     const group = section.groupKey ? rows.filter((r) => r[section.groupKey!] === row[section.groupKey!]) : rows;
     const i = group.findIndex((r) => r.id === row.id);
     const j = i + dir;
@@ -171,11 +221,26 @@ export const ContentManager: React.FC<{ section: SectionDef }> = ({ section }) =
     const updates = next
       .map((r, idx) => ({ id: r.id, sort_order: idx + 1, old: r.sort_order }))
       .filter((u) => u.sort_order !== u.old);
-    const results = await Promise.all(
-      updates.map((u) => supabase!.from(section.table).update({ sort_order: u.sort_order }).eq('id', u.id).select('id')),
-    );
-    const bad = results.find((r) => r.error || !r.data || r.data.length === 0);
-    if (bad) setError(bad.error ? explainError(bad.error) : 'Order not saved. You may not be signed in as an organiser.');
+    if (neonAuthEnabled) {
+      const token = sessionStorage.getItem('westmun_admin_session');
+      const results = await Promise.all(updates.map(async (u) => {
+        const response = await fetch(`/api/neon-auth?action=cms-table&table=${encodeURIComponent(section.table)}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token || ''}` },
+          body: JSON.stringify({ id: u.id, payload: { sort_order: u.sort_order } }),
+        });
+        const result = await response.json().catch(() => ({}));
+        return { ok: response.ok && result.success, error: result.error };
+      }));
+      const bad = results.find((r) => !r.ok);
+      if (bad) setError(bad.error || 'Order not saved.');
+    } else {
+      const results = await Promise.all(
+        updates.map((u) => supabase!.from(section.table).update({ sort_order: u.sort_order }).eq('id', u.id).select('id')),
+      );
+      const bad = results.find((r) => r.error || !r.data || r.data.length === 0);
+      if (bad) setError(bad.error ? explainError(bad.error) : 'Order not saved. You may not be signed in as an organiser.');
+    }
     load();
   };
 

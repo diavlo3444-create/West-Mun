@@ -25,6 +25,7 @@ await mkdir(outdir, { recursive: true });
 const entries = [
   { in: path.join(root, 'serverless/super-admin.ts'), out: 'super-admin' },
   { in: path.join(root, 'serverless/head-auth.ts'), out: 'head-auth' },
+  { in: path.join(root, 'serverless/neon-auth.ts'), out: 'neon-auth' },
 ];
 
 await build({
@@ -46,4 +47,4 @@ await build({
   },
 });
 
-console.log('[build-api] Bundled api/super-admin.js and api/head-auth.js');
+console.log('[build-api] Bundled api/super-admin.js, api/head-auth.js and api/neon-auth.js');

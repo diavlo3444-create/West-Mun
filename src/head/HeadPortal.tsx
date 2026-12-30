@@ -13,6 +13,7 @@ import {
   type SectionKey,
 } from './departments';
 import { supabase, supabaseConfigured } from '../lib/supabase';
+import { NeonPasswordChangeGate } from '../components/NeonPasswordChangeGate';
 import { Loader2, Shield } from 'lucide-react';
 
 interface AccessDeniedState {
@@ -51,12 +52,14 @@ interface TestModeState {
 }
 
 export default function HeadPortal() {
+  const neonAuthEnabled = import.meta.env.VITE_AUTH_PROVIDER === 'neon';
   const [headUser, setHeadUser] = useState<{
     id: string;
     email: string;
     headName?: string;
     department: DepartmentKey;
     section: SectionKey | null;
+    mustChangePassword?: boolean;
   } | null>(null);
 
   const [assignment, setAssignment] = useState<HeadAssignment | null>(null);
@@ -270,7 +273,7 @@ export default function HeadPortal() {
         let resolvedAssignment: HeadAssignment | null = null;
         let deniedInfo: AccessDeniedState | null = null;
 
-        if (supabase && supabaseConfigured) {
+        if (!neonAuthEnabled && supabase && supabaseConfigured) {
           try {
             const { data: supaSessionData } = await supabase.auth.getSession();
             let supaSession = supaSessionData?.session;
@@ -332,10 +335,46 @@ export default function HeadPortal() {
           }
         }
 
-      // 2. Local development fallback to /api/head-auth session token.
-      //    Production access is granted only by a verified Supabase session.
+      // 2. Neon migration session (staging only when VITE_AUTH_PROVIDER=neon).
+      const neonToken = neonAuthEnabled && typeof window !== 'undefined'
+        ? sessionStorage.getItem('westmun_head_session')
+        : null;
+      if (!resolvedHead && !deniedInfo && neonToken) {
+        try {
+          const resp = await fetch('/api/neon-auth?action=session', {
+            headers: { Authorization: `Bearer ${neonToken}` },
+          });
+          const data = await resp.json().catch(() => ({}));
+          const account = data.account;
+          if (resp.ok && data.authorized && account?.role === 'department_head' && account.department) {
+            const dept = account.department as DepartmentKey;
+            const sec = account.section as SectionKey | null;
+            resolvedAssignment = {
+              department: dept,
+              section: sec,
+              headName: account.displayName || null,
+              headEmail: account.email || null,
+              roleTitle: getRoleTitle(dept, sec),
+            };
+            resolvedHead = {
+              id: account.id,
+              email: account.email,
+              headName: account.displayName,
+              department: dept,
+              section: sec,
+              mustChangePassword: Boolean(account.mustChangePassword),
+            };
+          } else {
+            sessionStorage.removeItem('westmun_head_session');
+          }
+        } catch (err) {
+          console.error('[Head Portal] Neon session check error:', err);
+        }
+      }
+
+      // 3. Local development fallback retained until the full cutover is complete.
       const token =
-        !import.meta.env.PROD && typeof window !== 'undefined'
+        !neonAuthEnabled && !import.meta.env.PROD && typeof window !== 'undefined'
           ? sessionStorage.getItem('westmun_head_session')
           : null;
       if (!resolvedHead && !deniedInfo && token) {
@@ -343,7 +382,6 @@ export default function HeadPortal() {
           const resp = await fetch('/api/head-auth?action=session', {
             headers: { Authorization: `Bearer ${token}` },
           });
-
           if (resp.ok) {
             const data = await resp.json();
             if (data.authorized && data.head) {
@@ -464,7 +502,7 @@ export default function HeadPortal() {
 
   // Listen to real-time Supabase Auth state changes
   let authSub: { subscription: { unsubscribe: () => void } } | null = null;
-  if (supabase) {
+  if (supabase && !neonAuthEnabled) {
     const { data } = supabase.auth.onAuthStateChange((event, s) => {
       if (!active) return;
       if (event === 'SIGNED_OUT' || !s) {
@@ -534,7 +572,7 @@ const handleSignOut = useCallback(async () => {
     setTestMode(null);
   }
 
-  if (supabase && !testMode) {
+  if (supabase && !testMode && !neonAuthEnabled) {
     try {
       await supabase.auth.signOut();
     } catch {}
@@ -542,7 +580,7 @@ const handleSignOut = useCallback(async () => {
   const token = typeof window !== 'undefined' ? sessionStorage.getItem('westmun_head_session') : null;
   if (token) {
     try {
-      await fetch('/api/head-auth?action=logout', {
+      await fetch(neonAuthEnabled ? '/api/neon-auth?action=logout' : '/api/head-auth?action=logout', {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -630,6 +668,7 @@ const handleSignOut = useCallback(async () => {
                 headName: newAssign.headName || '',
                 department: newAssign.department,
                 section: newAssign.section ?? null,
+                mustChangePassword: Boolean(user?.mustChangePassword),
               };
           setHeadUser(resolved);
           setAssignment(newAssign);
@@ -641,6 +680,17 @@ const handleSignOut = useCallback(async () => {
             window.history.pushState({}, '', target);
           } catch {}
         }}
+      />
+    );
+  }
+
+  if (neonAuthEnabled && headUser?.mustChangePassword) {
+    const token = sessionStorage.getItem('westmun_head_session') || '';
+    return (
+      <NeonPasswordChangeGate
+        token={token}
+        heading="Secure your department account"
+        onComplete={() => setHeadUser((current) => current ? { ...current, mustChangePassword: false } : current)}
       />
     );
   }

@@ -34,12 +34,24 @@ export const SettingsManager: React.FC = () => {
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
 
   const load = useCallback(async () => {
-    if (!supabase) return;
     setLoading(true);
-    const { data, error } = await supabase.from('settings').select('key,value');
-    if (error) setMessage({ ok: false, text: explainError(error) });
+    let data: Array<{ key: string; value: string }> = [];
+    if (import.meta.env.VITE_AUTH_PROVIDER === 'neon') {
+      try {
+        const response = await fetch('/api/neon-auth?action=public-settings');
+        const result = await response.json().catch(() => ({}));
+        if (response.ok && Array.isArray(result.rows)) data = result.rows;
+        else setMessage({ ok: false, text: result.error || 'Could not load settings from Neon.' });
+      } catch {
+        setMessage({ ok: false, text: 'Could not connect to Neon settings.' });
+      }
+    } else if (supabase) {
+      const result = await supabase.from('settings').select('key,value');
+      if (result.error) setMessage({ ok: false, text: explainError(result.error) });
+      data = (result.data as Array<{ key: string; value: string }>) ?? [];
+    }
     const merged: Record<string, string> = { ...DEFAULT_SETTINGS };
-    for (const r of (data as Array<{ key: string; value: string }>) ?? []) merged[r.key] = r.value ?? '';
+    for (const r of data) merged[r.key] = r.value ?? '';
     setSaved(merged);
     setValues(merged);
     setLoading(false);
@@ -51,7 +63,8 @@ export const SettingsManager: React.FC = () => {
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!supabase) return;
+    const neonAuthEnabled = import.meta.env.VITE_AUTH_PROVIDER === 'neon';
+    if (!neonAuthEnabled && !supabase) return;
     const errs: Record<string, string> = {};
     const changed: Array<{ key: string; value: string }> = [];
     for (const g of SETTING_GROUPS) {
@@ -66,10 +79,30 @@ export const SettingsManager: React.FC = () => {
     if (Object.keys(errs).length) return setMessage({ ok: false, text: 'Fix the highlighted fields first.' });
     if (changed.length === 0) return setMessage({ ok: true, text: 'Nothing changed.' });
     setSaving(true);
-    const { data, error } = await supabase.from('settings').upsert(changed, { onConflict: 'key' }).select('key');
+    let savedCount = 0;
+    let saveError = '';
+    if (neonAuthEnabled) {
+      const token = sessionStorage.getItem('westmun_admin_session');
+      try {
+        const response = await fetch('/api/neon-auth?action=settings-bulk', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token || ''}` },
+          body: JSON.stringify({ settings: changed }),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (response.ok && result.success) savedCount = Number(result.saved || 0);
+        else saveError = result.error || 'Settings could not be saved.';
+      } catch {
+        saveError = 'Could not connect to the Neon settings service.';
+      }
+    } else {
+      const { data, error } = await supabase!.from('settings').upsert(changed, { onConflict: 'key' }).select('key');
+      if (error) saveError = explainError(error);
+      else savedCount = data?.length || 0;
+    }
     setSaving(false);
-    if (error || !data || data.length !== changed.length) {
-      return setMessage({ ok: false, text: error ? explainError(error) : 'Not saved. You may not be signed in as an organiser.' });
+    if (saveError || savedCount !== changed.length) {
+      return setMessage({ ok: false, text: saveError || 'Not saved. You may not be signed in as an organiser.' });
     }
     setMessage({ ok: true, text: `Saved ${changed.length} setting${changed.length === 1 ? '' : 's'}.` });
     load();

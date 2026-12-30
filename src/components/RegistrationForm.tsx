@@ -65,11 +65,37 @@ export const RegistrationForm: React.FC<Props> = ({ settings, openTiers, onClose
       setDone(true);
       return;
     }
+    setBusy(true);
+    if (import.meta.env.VITE_AUTH_PROVIDER === 'neon') {
+      try {
+        const response = await fetch('/api/neon-auth?action=public-registration', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            fullName: name,
+            email,
+            institution: inst,
+            tier: form.tier,
+            delegationType: form.delegationType,
+            ageConfirmed: form.ageOk,
+            consentVersion: settings.legal_version || 'unknown',
+          }),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.success) setSubmitError(result.error || 'Registration could not be submitted.');
+        else setDone(true);
+      } catch {
+        setSubmitError('Could not connect to the registration service. Please try again.');
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
     if (!supabase) {
+      setBusy(false);
       setSubmitError('Registration is not available right now. Please use the contact form.');
       return;
     }
-    setBusy(true);
     const { error } = await supabase.from('delegates').insert({
       full_name: name,
       email,
