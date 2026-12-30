@@ -67,6 +67,7 @@ export type NavigationPage =
   | `section:${string}`;
 
 export default function AdminApp() {
+  const neonAuthEnabled = import.meta.env.VITE_AUTH_PROVIDER === 'neon';
   const [session, setSession] = useState<Session | null>(null);
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
   const [isSuperAdmin, setIsSuperAdmin] = useState(false);
@@ -118,14 +119,24 @@ export default function AdminApp() {
     }
 
     try {
-      const response = await fetch('/api/super-admin?action=session', {
-        headers: { Authorization: `Bearer ${s.access_token}` },
-      });
+      const response = await fetch(
+        neonAuthEnabled ? '/api/neon-auth?action=session' : '/api/super-admin?action=session',
+        { headers: { Authorization: `Bearer ${s.access_token}` } },
+      );
       const data = await response.json().catch(() => ({}));
 
       if (response.ok && data?.authorized) {
+        const role = data.account?.role;
+        const allowed = neonAuthEnabled
+          ? role === 'admin' || role === 'super_admin'
+          : true;
+        if (!allowed) {
+          setIsAdmin(false);
+          setIsSuperAdmin(false);
+          return 'This account does not have organiser permissions.';
+        }
         setIsAdmin(true);
-        setIsSuperAdmin(Boolean(data.isSuperAdmin));
+        setIsSuperAdmin(neonAuthEnabled ? role === 'super_admin' : Boolean(data.isSuperAdmin));
         return null;
       }
 
@@ -144,76 +155,84 @@ export default function AdminApp() {
     }
   }, []);
 
-  // Fetch real records from Supabase
+  // Fetch the organiser dashboard data from the active database provider.
   const loadData = useCallback(async () => {
-    if (!supabase) return;
     setDataLoading(true);
     setDataError('');
-
     try {
-      // 1. Fetch delegates
+      if (neonAuthEnabled) {
+        const token = session?.access_token || sessionStorage.getItem('westmun_admin_session');
+        if (!token) throw new Error('Your session has expired. Sign in again.');
+        const response = await fetch('/api/neon-auth?action=dashboard-data', {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.success) throw new Error(result.error || 'Could not load dashboard data.');
+        setDelegates((result.data?.delegates as Row[]) || []);
+        setTeamRegistrations((result.data?.teamRegistrations as Row[]) || []);
+        const dict: Record<string, string> = {};
+        (result.data?.settings || []).forEach((r: { key: string; value: string }) => { dict[r.key] = r.value; });
+        setSettings(dict);
+        return;
+      }
+      if (!supabase) return;
       const { data: delData, error: delErr } = await supabase
-        .from('delegates')
-        .select('*')
-        .order('created_at', { ascending: false });
-
-      if (delErr) {
-        setDataError(explainError(delErr));
-      } else {
-        setDelegates((delData as Row[]) || []);
-      }
-
-      // 2. Fetch team_registrations (gracefully handle if table has not been created yet)
+        .from('delegates').select('*').order('created_at', { ascending: false });
+      if (delErr) setDataError(explainError(delErr));
+      else setDelegates((delData as Row[]) || []);
       const { data: teamData, error: teamErr } = await supabase
-        .from('team_registrations')
-        .select('*')
-        .order('created_at', { ascending: false });
-
-      if (!teamErr && teamData) {
-        setTeamRegistrations((teamData as Row[]) || []);
-      } else {
-        setTeamRegistrations([]);
-      }
-
-      // 3. Fetch settings
+        .from('team_registrations').select('*').order('created_at', { ascending: false });
+      setTeamRegistrations(!teamErr && teamData ? (teamData as Row[]) || [] : []);
       const { data: setRows, error: setErr } = await supabase.from('settings').select('*');
       if (setErr) {
         if (!delErr) setDataError(explainError(setErr));
       } else if (setRows) {
         const dict: Record<string, string> = {};
-        setRows.forEach((r: { key: string; value: string }) => {
-          dict[r.key] = r.value;
-        });
+        setRows.forEach((r: { key: string; value: string }) => { dict[r.key] = r.value; });
         setSettings(dict);
       }
-    } catch {
-      setDataError('Could not load records from Supabase. Check the connection and try again.');
+    } catch (err) {
+      setDataError(err instanceof Error ? err.message : 'Could not load dashboard records.');
     } finally {
       setDataLoading(false);
     }
-  }, []);
+  }, [neonAuthEnabled, session]);
 
   useEffect(() => {
-    if (!supabase || !supabaseConfigured) {
-      setError(
-        'Supabase Auth is not configured on this deployment. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in the hosting environment and redeploy.',
-      );
-      setBooting(false);
-      return;
-    }
     let alive = true;
+    if (neonAuthEnabled) {
+      const token = sessionStorage.getItem('westmun_admin_session');
+      if (!token) {
+        setBooting(false);
+        return () => { alive = false; };
+      }
+      const storedSession = { access_token: token } as Session;
+      setSession(storedSession);
+      checkAdmin(storedSession).then((authErr) => {
+        if (!alive) return;
+        if (authErr) {
+          sessionStorage.removeItem('westmun_admin_session');
+          setSession(null);
+          setError(authErr);
+        }
+        setBooting(false);
+      });
+      return () => { alive = false; };
+    }
+    if (!supabase || !supabaseConfigured) {
+      setError('Supabase Auth is not configured on this deployment.');
+      setBooting(false);
+      return () => { alive = false; };
+    }
     supabase.auth.getSession().then(async ({ data }) => {
       if (!alive) return;
       setSession(data.session);
       const authErr = await checkAdmin(data.session);
       if (alive) {
-        // A first visit has no session at all: show the sign-in form without a
-        // scary error. Only surface a message when a real account was refused.
         if (authErr && data.session) setError(authErr);
         setBooting(false);
       }
     });
-
     const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => {
       setSession(s);
       if (!s) {
@@ -221,12 +240,11 @@ export default function AdminApp() {
         setIsSuperAdmin(false);
       }
     });
-
     return () => {
       alive = false;
       sub.subscription.unsubscribe();
     };
-  }, [checkAdmin]);
+  }, [checkAdmin, neonAuthEnabled]);
 
   // Load records once authenticated as admin
   useEffect(() => {
@@ -240,11 +258,21 @@ export default function AdminApp() {
   }, [page]);
 
   const signOut = useCallback(async () => {
-    try {
-      // Revoke the refresh token on Supabase's side, not just locally.
-      await supabase?.auth.signOut({ scope: 'global' });
-    } catch {
-      await supabase?.auth.signOut().catch(() => null);
+    if (neonAuthEnabled) {
+      const token = session?.access_token || sessionStorage.getItem('westmun_admin_session');
+      if (token) {
+        await fetch('/api/neon-auth?action=logout', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` },
+        }).catch(() => null);
+      }
+      sessionStorage.removeItem('westmun_admin_session');
+    } else {
+      try {
+        await supabase?.auth.signOut({ scope: 'global' });
+      } catch {
+        await supabase?.auth.signOut().catch(() => null);
+      }
     }
     setSession(null);
     setIsAdmin(null);
@@ -253,7 +281,7 @@ export default function AdminApp() {
     setDelegates([]);
     setTeamRegistrations([]);
     setDataError('');
-  }, []);
+  }, [neonAuthEnabled, session]);
 
   // Idle sign-out after 30 minutes
   useEffect(() => {
@@ -280,29 +308,47 @@ export default function AdminApp() {
     e.preventDefault();
     setError('');
 
-    if (!supabase || !supabaseConfigured) {
-      setError(
-        'Supabase Auth is not configured on this deployment. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in the hosting environment and redeploy.',
-      );
-      return;
-    }
-
     const cleanEmail = email.trim().toLowerCase();
     setBusy(true);
-
     try {
-      // Genuine Supabase Auth password verification. There is deliberately no
-      // fallback, demo login, master key or email-only path.
+      if (neonAuthEnabled) {
+        const response = await fetch('/api/neon-auth?action=login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: cleanEmail, password }),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.success || !result.data?.token) {
+          setError(result.error || 'Email or password is incorrect.');
+          return;
+        }
+        const nextSession = { access_token: result.data.token } as Session;
+        const authErr = await checkAdmin(nextSession);
+        if (authErr) {
+          await fetch('/api/neon-auth?action=logout', {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${result.data.token}` },
+          }).catch(() => null);
+          setError(authErr);
+          return;
+        }
+        sessionStorage.setItem('westmun_admin_session', result.data.token);
+        setSession(nextSession);
+        setPassword('');
+        return;
+      }
+      if (!supabase || !supabaseConfigured) {
+        setError('Supabase Auth is not configured on this deployment.');
+        return;
+      }
       const { data, error: err } = await supabase.auth.signInWithPassword({
         email: cleanEmail,
         password,
       });
-
       if (err || !data?.session) {
         setError('Incorrect email or password.');
         return;
       }
-
       const authErr = await checkAdmin(data.session);
       if (authErr) {
         await supabase.auth.signOut({ scope: 'global' }).catch(() => null);
@@ -310,7 +356,6 @@ export default function AdminApp() {
         setError(authErr);
         return;
       }
-
       setSession(data.session);
       setPassword('');
     } catch {
@@ -322,11 +367,22 @@ export default function AdminApp() {
 
   // Update a single setting in Supabase
   const handleSettingsUpdate = async (key: string, val: string): Promise<boolean> => {
+    if (neonAuthEnabled) {
+      const token = session?.access_token || sessionStorage.getItem('westmun_admin_session');
+      if (!token) return false;
+      try {
+        const response = await fetch('/api/neon-auth?action=setting', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ key, value: val }),
+        });
+        if (!response.ok) return false;
+        setSettings((prev) => ({ ...prev, [key]: val }));
+        return true;
+      } catch { return false; }
+    }
     if (!supabase) return false;
-    const { error: err } = await supabase
-      .from('settings')
-      .upsert({ key, value: val }, { onConflict: 'key' });
-
+    const { error: err } = await supabase.from('settings').upsert({ key, value: val }, { onConflict: 'key' });
     if (!err) {
       setSettings((prev) => ({ ...prev, [key]: val }));
       return true;
